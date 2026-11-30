@@ -28,25 +28,116 @@
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:active{filter:brightness(.92)}
 .app:active .app-icon{transform:scale(.92)}
-.app-icon{transition:transform .16s ease}
+.app-icon{transition:transform .16s ease;width:min(var(--home-icon-size,64px),15vw);height:min(var(--home-icon-size,64px),15vw)}
 .app-label{text-shadow:0 1px 4px #000c}
 ::-webkit-scrollbar{display:none}
 *{scrollbar-width:none}
 @media(max-height:730px){.home{padding-top:55px}.dock{height:76px;bottom:20px}.page-dots{bottom:105px}}
 
 .device.flashlight-on .wall{filter:brightness(1.45)}
+
+/* Expanded iOS-style settings and consistent Lucide-inspired icon system */
+.settings-search{width:100%;border:0;border-radius:12px;background:#e5e5ea;padding:11px 14px;font:15px var(--font);margin:7px 0 15px;outline:none}
+.settings-profile{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:13px;margin:4px 0 15px}
+.profile-avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#8fc7ff,#5268d8);color:white;flex:none}
+.settings-group{background:#fff;border-radius:16px;overflow:hidden;margin:0 0 17px}
+.settings-item{width:100%;min-height:54px;padding:9px 13px;border:0;background:#fff;display:flex;align-items:center;gap:12px;text-align:left;color:#17171b;font:14px var(--font);border-bottom:1px solid #e8e8ed}
+.settings-item:last-child{border-bottom:0}
+.settings-item:active{background:#eeeef3}
+.settings-icon{width:31px;height:31px;border-radius:9px;color:white;display:grid;place-items:center;flex:none}
+.settings-item .settings-copy{min-width:0;flex:1}
+.settings-item small{display:block;color:#888;font-size:11px;margin-top:3px}
+.settings-chevron{color:#aaa;font-size:20px}
+.settings-heading{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#888;margin:18px 5px 8px;font-weight:700}
+.settings-back{border:0;background:none;color:#087ee5;font:15px var(--font);padding:10px 0}
+.settings-page-title{font-size:30px;font-weight:750;letter-spacing:-.7px;margin:5px 0 15px}
+.settings-card{background:white;border-radius:15px;padding:13px;margin:8px 0}
+.settings-control{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid #ededf1;font-size:14px}
+.settings-control:last-child{border-bottom:0}
+.settings-control input[type=range]{width:46%;accent-color:#087ee5}
+.settings-control select{max-width:48%;border:0;background:#f0f0f5;border-radius:9px;padding:8px;color:#087ee5;font:13px var(--font)}
+.settings-control input[type=checkbox]{width:46px;height:27px;appearance:none;border-radius:18px;background:#d1d1d6;position:relative;transition:.18s;flex:none}
+.settings-control input[type=checkbox]:checked{background:#34c759}
+.settings-control input[type=checkbox]:after{content:"";position:absolute;width:23px;height:23px;top:2px;left:2px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.18s}
+.settings-control input[type=checkbox]:checked:after{left:21px}
+.settings-note{font-size:11px;line-height:1.5;color:#888;margin:10px 3px 16px}
+.settings-action{border:0;background:#fff;color:#087ee5;font:14px var(--font);padding:13px;width:100%;text-align:left;border-radius:12px;margin:5px 0}
+.settings-action.danger{color:#e04444}
+.settings-icon svg,.profile-avatar svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app-icon svg{width:31px;height:31px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.large-labels .app-label{font-size:13px}
+body.no-labels .app-label{display:none}
+body.square-icons .app-icon{border-radius:18%}
+body.round-icons .app-icon{border-radius:50%}
+body.no-shadow .app-icon{box-shadow:none}
+body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 </style></head><body><div class="stage"><main class="device" id="device"><div class="wall"></div>
 <div class="status" id="status" onclick="openControl()"><span id="statusTime">9:41</span><span class="status-right">▮▮▮ <span>◉</span><span>Wi‑Fi</span><span class="battery">100</span></span></div><div class="island"></div>
 <section class="lock" id="lock" onclick="unlock()"><div class="lock-date" id="lockDate">Понедельник, 9 ноября</div><div class="lock-time" id="lockTime">9:41</div><div class="lock-bottom"><div class="round-control" onclick="event.stopPropagation();toggleFlashlight()">◉</div><div class="round-control" onclick="event.stopPropagation();openApp('generic','Камера')">📷</div></div><div class="lock-hint">Проведите вверх, чтобы разблокировать</div></section>
 <section class="home" id="home"><div class="widget-grid"><div class="widget"><div class="muted" id="widgetDate">ПОНЕДЕЛЬНИК</div><div class="large" id="widgetTime">9:41</div><div class="sub">Хорошего дня</div></div><div class="widget"><div class="muted">ПОГОДА · ТОКИО</div><div class="large">☀️ 18°</div><div class="sub">Ясно</div></div></div><div class="app-grid" id="appGrid"></div><div class="page-dots"><i></i><i></i></div><div class="dock" id="dock"></div></section>
 <section class="screen-app" id="sileo"><div class="app-top"><button onclick="closeApp()">Готово</button><strong id="sileoTitle">Сегодня</strong><button onclick="toast('Меню Sileo')">•••</button></div><div class="sileo-brand"><h1>Sileo</h1><p>Package Manager</p></div><div class="app-content" id="sileoContent"></div><nav class="tabbar" id="tabbar"></nav></section>
-<section class="screen-app" id="settings"><div class="app-top"><button onclick="closeApp()">Готово</button><strong>Настройки</strong><span></span></div><div class="app-content"><div class="section-title">Основные</div><div class="setting-row">Об этом устройстве <b>›</b></div><div class="setting-row">Обновление ПО <small>iOS 17.2</small></div><div class="setting-row">Хранилище iPhone <small>256 ГБ</small></div><div class="section-title">Настройки твиков</div><div id="tweakPreferences"></div><div class="section-title">Jailbreak</div><div class="setting-row">Dopamine <button class="pill-btn" onclick="openDopamine()">Открыть</button></div><div class="section-title">Симулятор</div><div class="setting-row">Сбросить настройки <button class="pill-btn" onclick="resetTweaks()">Сбросить</button></div><div class="setting-row">Версия <small>iPhone Simulator 2.0</small></div></div></section>
+<section class="screen-app" id="settings"><div class="app-top"><button onclick="closeApp()">Готово</button><strong>Настройки</strong><span></span></div><div class="app-content" id="settingsContent"></div></section>
 <section class="screen-app" id="generic"><div class="app-top"><button onclick="closeApp()">Готово</button><strong id="genericTitle">Приложение</strong><span></span></div><div class="app-content"><div class="feature-card"><b>Приложение</b><p>Открой разделы и используй элементы интерфейса.</p></div></div></section>
 <section class="detail" id="detail"><div class="app-top"><button onclick="closeDetail()">‹ Назад</button><strong>Описание пакета</strong><span></span></div><div class="detail-body" id="detailBody"></div></section>
 <div class="sheet" id="control" onclick="closeControl()"><div class="panel" onclick="event.stopPropagation()"><div style="display:flex;justify-content:space-between;margin-bottom:14px"><b>Пункт управления</b><button onclick="closeControl()" style="border:0;background:none;color:#fff;font-size:20px">×</button></div><div class="cc-grid"><div class="cc-tile" onclick="toggleCC(this)"><span>✈️</span>Авиарежим</div><div class="cc-tile" onclick="toggleCC(this)"><span>📶</span>Wi‑Fi</div><div class="cc-tile" onclick="toggleCC(this)"><span>🔵</span>Bluetooth</div><div class="cc-tile" onclick="toggleCC(this)"><span>🌙</span>Фокус</div></div><input class="brightness" type="range" min="35" max="120" value="100" oninput="document.querySelector('.wall').style.filter='brightness('+this.value/100+')'"><div style="font-size:11px;color:#ddd">Яркость экрана</div></div></div>
 <div class="notify" id="notify" onclick="this.classList.remove('open')"><div class="notification"><b>Уведомления</b><p>Здесь будут отображаться уведомления симулятора.</p><small>Нажмите, чтобы закрыть</small></div></div><div class="toast" id="toast"></div><div class="home-indicator" onclick="homeAction()"></div>
 </main></div>
 <script>
+
+const iconPaths={
+ home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+ wifi:'<path d="M5 9a11 11 0 0 1 14 0"/><path d="M8 12a7 7 0 0 1 8 0"/><path d="M11 16a2 2 0 0 1 2 0"/><path d="M12 19h.01"/>',
+ bluetooth:'<path d="m7 7 10 10-5 4V3l5 4L7 17"/>',
+ plane:'<path d="m3 12 18-7-7 18-2-8-9-3z"/><path d="m12 15 4-4"/>',
+ moon:'<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13z"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ display:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8m-4-4v4"/>',
+ accessibility:'<circle cx="12" cy="5" r="2"/><path d="M4 9h16M12 7v14m-5-8 5 3 5-3"/>',
+ lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+ battery:'<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4"/>',
+ storage:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.9z"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ camera:'<path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/><circle cx="12" cy="13" r="4"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ phone:'<path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+ music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
+ paint:'<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3c-.5-1.3.4-2 1.7-2H18a3 3 0 0 0 3-3c0-5-4-10-9-10z"/><path d="M7.5 10h.01M10 7h.01M15 7.5h.01"/>',
+ volume:'<path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M17 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/>',
+ apps:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
+};
+function ico(name){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(iconPaths[name]||iconPaths.gear)+'</svg>'}
+function readObject(key,fallback){try{let v=JSON.parse(localStorage.getItem(key));return v&&typeof v==='object'&&!Array.isArray(v)?v:fallback}catch(e){return fallback}}
+let prefs=readObject('sileoPrefs',{});
+function pref(k,d){return prefs[k]===undefined?d:prefs[k]}
+function setPref(k,v){prefs[k]=v;try{localStorage.setItem('sileoPrefs',JSON.stringify(prefs))}catch(e){}applySettingsEffects()}
+const settingsGroups=[
+ ['Подключения', [['airplane','Авиарежим','plane','#ff9f0a','switch',false],['wifi','Wi‑Fi','wifi','#1687ee','switch',true],['bluetooth','Bluetooth','bluetooth','#1687ee','switch',true],['cellular','Сотовая связь','phone','#34aadc','page'],['hotspot','Режим модема','wifi','#34aadc','switch',false]]],
+ ['Персонализация', [['display','Экран и яркость','display','#1687ee','page'],['wallpaper','Обои','paint','#9b6bd3','page'],['homescreen','Экран «Домой»','home','#34aadc','page'],['sounds','Звуки и тактильные сигналы','volume','#fa3c3c','page'],['focus','Фокусирование','moon','#6d6ade','page']]],
+ ['Устройство', [['general','Основные','gear','#8e8e93','page'],['notifications','Уведомления','bell','#ff9f0a','page'],['battery','Аккумулятор','battery','#34c759','page'],['storage','Хранилище iPhone','storage','#1687ee','page'],['accessibility','Универсальный доступ','accessibility','#1687ee','page']]],
+ ['Конфиденциальность', [['privacy','Конфиденциальность и безопасность','lock','#8e8e93','page'],['siri','Siri и поиск','search','#6d6ade','page'],['apps','Приложения','apps','#1687ee','page']]],
+ ['Симулятор', [['tweaks','Настройки установленных твиков','apps','#34aadc','page'],['about','Об этом симуляторе','user','#8e8e93','page']]]
+];
+const settingsPages={
+ display:{title:'Экран и яркость',note:'Настройки внешнего вида применяются к экрану симулятора.',items:[['appearance','Внешний вид','select','Авто',['Авто','Светлый','Тёмный']],['brightness','Яркость','range',85,35,120],['textSize','Размер текста','range',100,85,125],['boldText','Жирный текст','switch',false],['autoLock','Автоблокировка','select','2 минуты',['30 секунд','1 минута','2 минуты','5 минут','Никогда']]]},
+ wallpaper:{title:'Обои',note:'Выбери фон рабочего стола.',items:[['wallpaper','Текущие обои','select','Сине-фиолетовые',['Сине-фиолетовые','Тёмные','Розовый закат','Морская волна','Графит']],['wallBlur','Размытие обоев','range',0,0,10]]},
+ homescreen:{title:'Экран «Домой»',note:'Настрой сетку, размер иконок и подписи.',items:[['iconSize','Размер иконок','range',64,44,76],['iconRadius','Скругление иконок','range',22,0,50],['columns','Столбцы сетки','select','4',['4','5','6']],['showLabels','Подписи приложений','switch',true],['dockCount','Количество иконок в Dock','select','4',['4','5']],['iconShadow','Тени иконок','switch',true]]},
+ sounds:{title:'Звуки и тактильные сигналы',items:[['volume','Громкость звонка','range',70,0,100],['keyboardClicks','Звук клавиатуры','switch',true],['lockSound','Звук блокировки','switch',true],['haptics','Системная тактильная отдача','switch',true]]},
+ focus:{title:'Фокусирование',items:[['focusOn','Не беспокоить','switch',false],['focusShare','Статус фокусирования','switch',true]]},
+ notifications:{title:'Уведомления',items:[['notificationPreview','Показывать превью','select','Всегда',['Всегда','Когда разблокировано','Никогда']],['notificationStyle','Стиль уведомлений','select','Стандартный',['Стандартный','Компактный','Стек']],['notificationSounds','Звуки уведомлений','switch',true]]},
+ general:{title:'Основные',items:[['iosVersion','Версия системы','info','iOS 17.2 · интерфейс симулятора'],['softwareUpdate','Обновление ПО','action','Проверить обновления'],['language','Язык','select','Русский',['Русский','English']],['resetSettings','Сбросить настройки','action','Сбросить настройки симулятора','danger']]},
+ battery:{title:'Аккумулятор',items:[['batteryPercent','Процент заряда','switch',true],['lowPower','Режим энергосбережения','switch',false],['batteryHealth','Состояние аккумулятора','info','100% · условное значение']]},
+ storage:{title:'Хранилище iPhone',items:[['storageUsed','Использовано','info','42,6 ГБ из 256 ГБ'],['storageManage','Управление хранилищем','action','Показать приложения']]},
+ accessibility:{title:'Универсальный доступ',items:[['reduceMotion','Уменьшение движения','switch',false],['increaseContrast','Повышение контраста','switch',false],['largerText','Увеличенный текст','switch',false],['transparency','Уменьшение прозрачности','switch',false]]},
+ privacy:{title:'Конфиденциальность и безопасность',items:[['analytics','Отправка аналитики','switch',false],['tracking','Запросы на отслеживание','switch',true],['locationServices','Службы геолокации','switch',true],['privacyNote','Примечание','info','Переключатели сохраняются только в браузере.']]},
+ siri:{title:'Siri и поиск',items:[['siriEnabled','Слушать «Привет, Siri»','switch',true],['siriSideButton','Вызов боковой кнопкой','switch',true],['searchSuggestions','Предложения поиска','switch',true]]},
+ apps:{title:'Приложения',items:[['appList','Установленные приложения','info','FaceTime, Фото, Камера, Safari, Sileo и другие']]},
+ cellular:{title:'Сотовая связь',items:[['cellularData','Сотовые данные','switch',true],['dataRoaming','Роуминг данных','switch',false]]}
+};
+
 const appList=[['FaceTime','📹','#35b85b','generic'],['Календарь','📅','#fff','generic'],['Фото','🌈','#fff','generic'],['Камера','📷','#50545c','generic'],['Погода','☀️','#329ce3','generic'],['Часы','⏱️','#30343b','generic'],['Настройки','⚙️','#8d929c','settings'],['Sileo','S','#149d80','sileo'],['Cydia','📦','#3697d4','generic'],['Zebra','🦓','#303943','generic'],['Safari','🧭','#2787d8','generic'],['Музыка','♫','#e34b67','generic']];
 const tweakData=[
 ['SnowBoard','🎨','Темы иконок','Меняет форму иконок и оформление рабочего стола'],
@@ -102,7 +193,7 @@ function openApp(id,name){
  if(!target)return;
  target.classList.add('open');
  if(id==='sileo')renderTab(currentTab||'today');
- if(id==='settings')renderPreferences();
+ if(id==='settings'){settingsCurrent='home';renderSettingsHome();renderPreferences();}
  if(id==='generic')renderGenericApp(name);
 }
 function closeApp(){
@@ -138,9 +229,68 @@ function toggleTweak(n){active=active.includes(n)?active.filter(x=>x!==n):[...ac
 let gravityMotionOn=false,lastShake=0;async function enableGravityMotion(){try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){let p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw new Error('Доступ к датчикам не разрешён')}if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){let p=await DeviceMotionEvent.requestPermission();if(p!=='granted')throw new Error('Доступ к датчикам движения не разрешён')}window.addEventListener('deviceorientation',gravityOrientation);window.addEventListener('devicemotion',gravityShake);gravityMotionOn=true;$('device').classList.add('motion-active');toast('Датчики включены — наклоняй телефон')}catch(e){toast(e.message||'Браузер не дал доступ к датчикам')}}
 function gravityOrientation(e){if(!gravityMotionOn||!active.includes('Gravity'))return;let x=Math.max(-1,Math.min(1,(e.gamma||0)/35)),y=Math.max(-1,Math.min(1,(e.beta||0)/45));document.querySelectorAll('#appGrid .app,#dock .app').forEach((el,i)=>{let factor=1+(i%4)*.12;el.style.transform='translate3d('+(x*17*factor)+'px,'+(y*15*factor)+'px,0) rotate('+(x*8)+'deg)'})}
 function gravityShake(e){if(!gravityMotionOn||!active.includes('Gravity'))return;let a=e.accelerationIncludingGravity;if(!a)return;let force=Math.sqrt((a.x||0)**2+(a.y||0)**2+(a.z||0)**2);if(force>22&&Date.now()-lastShake>650){lastShake=Date.now();document.querySelectorAll('#appGrid .app,#dock .app').forEach((el,i)=>{el.classList.remove('gravity-shake');void el.offsetWidth;el.classList.add('gravity-shake');setTimeout(()=>el.classList.remove('gravity-shake'),850)})}}
-function applyEffects(){renderPreferences();document.body.classList.toggle('themed',active.includes('SnowBoard'));document.body.classList.toggle('tint',active.includes('ColorFlow 5'));document.body.classList.toggle('compact-icons',active.includes('Lynx 2'));document.body.classList.toggle('gravity-mode',active.includes('Gravity'));$('device').classList.toggle('has-cylinder',active.includes('Cylinder Reborn'));$('device').classList.toggle('blurred-wall',active.includes('Velvet 2'));drawHome()}
+function applyEffects(){renderPreferences();document.body.classList.toggle('themed',active.includes('SnowBoard'));document.body.classList.toggle('tint',active.includes('ColorFlow 5'));document.body.classList.toggle('compact-icons',active.includes('Lynx 2'));document.body.classList.toggle('gravity-mode',active.includes('Gravity'));$('device').classList.toggle('has-cylinder',active.includes('Cylinder Reborn'));$('device').classList.toggle('blurred-wall',active.includes('Velvet 2'));drawHome();applySettingsEffects()}
 function resetTweaks(){active=[];installed=[];save();applyEffects();renderPreferences();toast('Настройки твиков сброшены')}
-function renderPreferences(){let el=$('tweakPreferences');if(!el)return;let list=tweakData.filter(p=>installed.includes(p[0]));el.innerHTML=list.length?list.map(p=>`<div class="setting-row"><span>${p[1]} ${p[0]}</span><button class="pill-btn" onclick="openTweak('${p[0]}')">Настроить ›</button></div>`).join(''):'<div class="setting-row"><small>Сначала установи твики в Sileo</small></div>'}
+
+let settingsCurrent='home';
+function renderSettingsHome(){
+ const c=$('settingsContent');if(!c)return;
+ c.innerHTML='<div class="settings-profile"><div class="profile-avatar">'+ico('user')+'</div><div><b>Apple ID</b><small style="display:block;color:#888;margin-top:4px">Вход не требуется · локальный профиль</small></div><span class="settings-chevron">›</span></div><input class="settings-search" placeholder="Поиск" oninput="searchSettings(this.value)"><div id="settingsResults"></div>';
+ drawSettingsGroups();
+}
+function drawSettingsGroups(filter=''){
+ const el=$('settingsResults');if(!el)return;
+ const q=filter.toLowerCase();let out='';
+ settingsGroups.forEach(g=>{let rows=g[1].filter(x=>(x[1]+' '+x[0]).toLowerCase().includes(q));if(!rows.length)return;out+='<div class="settings-heading">'+g[0]+'</div><div class="settings-group">'+rows.map(x=>'<button class="settings-item" onclick="openSettingPage(\''+x[0]+'\')"><span class="settings-icon" style="background:'+x[3]+'">'+ico(x[2])+'</span><span class="settings-copy">'+x[1]+'</span><span class="settings-chevron">›</span></button>').join('')+'</div>'});
+ el.innerHTML=out||'<div class="settings-card">Ничего не найдено</div>';
+}
+function searchSettings(q){drawSettingsGroups(q)}
+function settingRow(item){
+ const [key,label,type,def,a,b]=item, val=pref(key,def);
+ if(type==='switch')return '<div class="settings-control"><span>'+label+'</span><input type="checkbox" '+(val?'checked':'')+' onchange="setPref(\''+key+'\',this.checked)"></div>';
+ if(type==='range')return '<div class="settings-control"><span>'+label+'</span><input type="range" min="'+a+'" max="'+b+'" value="'+val+'" oninput="setPref(\''+key+'\',Number(this.value));this.title=this.value"></div>';
+ if(type==='select')return '<div class="settings-control"><span>'+label+'</span><select onchange="setPref(\''+key+'\',this.value)">'+b.map(x=>'<option '+(String(val)===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>';
+ if(type==='action')return '<button class="settings-action '+(b==='danger'?'danger':'')+'" onclick="settingsAction(\''+key+'\')">'+def+'　›</button>';
+ return '<div class="settings-control"><span>'+label+'</span><small style="color:#888;text-align:right">'+def+'</small></div>';
+}
+function openSettingPage(id){
+ settingsCurrent=id;const c=$('settingsContent');
+ if(id==='tweaks'){renderTweakSettingsPage();return}
+ const p=settingsPages[id];if(!p)return;
+ c.innerHTML='<button class="settings-back" onclick="renderSettingsHome()">‹ Настройки</button><div class="settings-page-title">'+p.title+'</div><div class="settings-card">'+p.items.map(settingRow).join('')+'</div>'+(p.note?'<p class="settings-note">'+p.note+'</p>':'')+'<p class="settings-note">Изменения сохраняются в этом браузере и относятся только к интерфейсу симулятора.</p>';
+}
+function renderTweakSettingsPage(){
+ const c=$('settingsContent'),list=tweakData.filter(p=>installed.includes(p[0]));
+ c.innerHTML='<button class="settings-back" onclick="renderSettingsHome()">‹ Настройки</button><div class="settings-page-title">Настройки твиков</div>'+(list.length?list.map(p=>'<button class="settings-item" style="border-radius:13px;margin:7px 0;border:1px solid #e7e7ec" onclick="openTweak(\''+p[0]+'\')"><span class="settings-icon" style="background:#e8f3fc;color:#1687ee;font-size:19px">'+p[1]+'</span><span class="settings-copy"><b>'+p[0]+'</b><small>'+p[2]+'</small></span><span class="settings-chevron">›</span></button>').join(''):'<div class="settings-card">Установленных твиков пока нет. Открой Sileo и добавь пакеты.</div>')+'<p class="settings-note">Каждый установленный твик имеет собственные параметры.</p>';
+}
+function settingsAction(key){
+ if(key==='softwareUpdate')return toast('Установлена последняя версия макета');
+ if(key==='storageManage')return openSettingPage('apps');
+ if(key==='resetSettings'){if(confirm('Сбросить все локальные настройки симулятора?')){prefs={};try{localStorage.removeItem('sileoPrefs')}catch(e){}applySettingsEffects();renderSettingsHome();toast('Настройки сброшены')}}
+}
+function renderPreferences(){
+ const el=$('tweakPreferences');if(!el)return;
+ const list=tweakData.filter(p=>installed.includes(p[0]));
+ el.innerHTML=list.length?list.map(p=>'<div class="setting-row"><span>'+p[1]+' '+p[0]+'</span><button class="pill-btn" onclick="openTweak(\''+p[0]+'\')">Настроить ›</button></div>').join(''):'<div class="setting-row"><small>Сначала установи твики в Sileo</small></div>';
+ if($('settings')?.classList.contains('open')&&settingsCurrent==='home'&&!$('settingsResults')?.innerHTML)renderSettingsHome();
+}
+function applySettingsEffects(){
+ const root=document.documentElement;
+ root.style.setProperty('--icon-radius',(pref('iconRadius',22))+'%');
+ document.body.classList.toggle('no-labels',!pref('showLabels',true));
+ document.body.classList.toggle('no-shadow',!pref('iconShadow',true));
+ document.body.classList.toggle('reduce-motion',pref('reduceMotion',false));
+ document.body.classList.toggle('large-labels',pref('largerText',false));
+ document.body.classList.toggle('tint',active.includes('ColorFlow 5'));
+ const size=pref('iconSize',64);root.style.setProperty('--home-icon-size',size+'px');
+ const cols=Number(pref('columns',4));const grid=$('appGrid');if(grid)grid.style.gridTemplateColumns='repeat('+cols+',1fr)';
+ const brightness=pref('brightness',85);const wall=document.querySelector('.wall');if(wall)wall.style.filter='brightness('+brightness/85+')';
+ const wp=pref('wallpaper','Сине-фиолетовые');
+ const wallpapers={'Сине-фиолетовые':'radial-gradient(ellipse at 20% 20%,#9c75d7 0,transparent 38%),radial-gradient(ellipse at 80% 72%,#137f9b 0,transparent 42%),linear-gradient(145deg,#203b68,#090e20)','Тёмные':'linear-gradient(145deg,#111827,#02040a)','Розовый закат':'radial-gradient(ellipse at 30% 20%,#ffb1c8,transparent 45%),linear-gradient(145deg,#9b4e83,#25224f)','Морская волна':'radial-gradient(ellipse at 70% 30%,#57d6c6,transparent 42%),linear-gradient(145deg,#075985,#06152e)','Графит':'linear-gradient(145deg,#606775,#111318)'};
+ if(wall)wall.style.background=wallpapers[wp]||wallpapers['Сине-фиолетовые'];
+ const app=$('settings');if(app){app.classList.toggle('dark-settings',pref('appearance','Авто')==='Тёмный')}
+}
+
 function openDopamine(){let n='Dopamine';$('detailBody').innerHTML='<div style="font-size:60px">💉</div><h2>Dopamine</h2><p>Jailbreak manager · Simulator edition</p><div class="setting-row"><span>Статус</span><b style="color:#168b58">Локальный режим</b></div><div class="setting-row"><span>Подключение к iOS</span><b>Нет</b></div><div class="feature-card"><b>О Dopamine</b><p>Эта страница показывает информацию о менеджере. Сайт не может запускать jailbreak или менять системные файлы iPhone.</p></div><button class="primary" onclick="toast(\'Информация Dopamine открыта\')">Открыть сведения</button><button class="primary" style="background:#777" onclick="closeDetail()">Закрыть</button>';$('detail').classList.add('open')}
 function addSource(){let v=$('sourceInput').value.trim();if(!v)return toast('Введи название');sources.push(v);save();renderTab('sources');toast('Источник добавлен')}
 function removeSource(i){sources.splice(i,1);save();renderTab('sources')}
