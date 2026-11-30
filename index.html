@@ -120,9 +120,15 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 
 /* Native-style app transitions; timings and easing are coordinated by the C++ core. */
 .screen-app{transform:scale(.88);opacity:0;filter:blur(8px);transition:transform .38s cubic-bezier(.2,.82,.2,1),opacity .24s ease,filter .32s ease;will-change:transform,opacity,filter}
-.screen-app.open{display:flex;animation:none;transform:scale(1);opacity:1;filter:blur(0)}\n@starting-style{.screen-app.open{transform:scale(.88);opacity:0;filter:blur(8px)}}
+.screen-app.open{display:flex;animation:none;transform:scale(1);opacity:1;filter:blur(0)}
+.screen-app.opening{transform:scale(.88);opacity:0;filter:blur(8px)}\n@starting-style{.screen-app.open{transform:scale(.88);opacity:0;filter:blur(8px)}}
 .screen-app.closing{display:flex;transform:scale(.88);opacity:0;filter:blur(8px);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.screen-app{transition:none!important}}
+
+/* Distinct hand-drawn vector artwork for home-screen apps */
+.app-icon{display:grid;place-items:center;isolation:isolate}
+.app-icon svg{width:72%;height:72%;stroke:none;fill:none;overflow:visible}
+.app-icon:before{z-index:-1}
 </style></head><body><div class="stage"><main class="device" id="device"><div class="wall"></div><div class="boot-overlay" id="bootOverlay"><div class="boot-mark">iPhone</div><div class="boot-spinner"></div><div class="boot-caption">STARTING UP</div></div>
 <div class="status" id="status" onclick="openControl()"><span id="statusTime">9:41</span><span class="status-right"><span id="statusSignal">▮▮▮</span><span id="statusBluetooth">ᛒ</span><span id="statusWifi">Wi‑Fi</span><span class="battery">100</span></span></div><div class="island"></div>
 <section class="lock" id="lock" onclick="unlock()"><div class="lock-date" id="lockDate">Понедельник, 9 ноября</div><div class="lock-time" id="lockTime">9:41</div><div class="lock-bottom"><div class="round-control" onclick="event.stopPropagation();toggleFlashlight()">◉</div><div class="round-control" onclick="event.stopPropagation();openApp('generic','Камера')">📷</div></div><div class="lock-hint">Проведите вверх, чтобы разблокировать</div></section>
@@ -288,7 +294,26 @@ function renderGenericApp(name){
  content.innerHTML=views[name]||`<div class="feature-card"><b>${name}</b><p>Раздел приложения доступен в интерфейсе симулятора.</p></div><button class="primary" onclick="toast('Раздел открыт')">Открыть</button>`;
 }
 const appIconNames={'FaceTime':'phone','Календарь':'calendar','Фото':'paint','Камера':'camera','Погода':'sun','Часы':'clock','Настройки':'gear','Dopamine':'apps','Sileo':'apps','Cydia':'apps','Zebra':'apps','Safari':'globe','Музыка':'music','Телефон':'phone'};
-function appButton(a){const key=appIconNames[a[0]];return '<button class="app" data-app="'+a[0]+'" onclick="openApp(\''+a[3]+'\',\''+a[0]+'\')"><span class="app-icon" style="background:'+a[2]+'">'+(key?ico(key):a[1])+'</span><span class="app-label">'+a[0]+'</span></button>'}
+function appIconArtwork(name){
+ const art={
+ 'FaceTime':'<rect x="3" y="6" width="13" height="12" rx="3" fill="#fff"/><path d="m16 10 5-3v10l-5-3z" fill="#fff"/>',
+ 'Календарь':'<rect x="3" y="4" width="18" height="18" rx="4" fill="#fff"/><path d="M3 9h18" stroke="#e34d54" stroke-width="4"/><text x="12" y="18" text-anchor="middle" font-size="10" font-weight="700" fill="#222">30</text>',
+ 'Фото':'<g transform="translate(12 12)"><path d="M0-9C5-9 5-2 0 0-5-2-5-9 0-9" fill="#ef6262"/><path d="M0-9C5-9 5-2 0 0-5-2-5-9 0-9" fill="#f3a43b" transform="rotate(60)"/><path d="M0-9C5-9 5-2 0 0-5-2-5-9 0-9" fill="#e9d34a" transform="rotate(120)"/><path d="M0-9C5-9 5-2 0 0-5-2-5-9 0-9" fill="#50b879" transform="rotate(180)"/><path d="M0-9C5-9 5-2 0 0-5-2-5-9 0-9" fill="#438de0" transform="rotate(240)"/><path d="M0-9C5-9 5-2 0 0-5-2-5-9 0-9" fill="#9562cf" transform="rotate(300)"/></g>',
+ 'Камера':'<rect x="2" y="5" width="20" height="15" rx="4" fill="#30343b"/><path d="m8 5 2-2h4l2 2" fill="#30343b"/><circle cx="12" cy="12.5" r="5" fill="#aab4c2"/><circle cx="12" cy="12.5" r="3" fill="#202a39"/>',
+ 'Погода':'<circle cx="16" cy="8" r="4" fill="#ffd34e"/><path d="M6 18a4 4 0 0 1 0-8 6 6 0 0 1 11-1 4.5 4.5 0 1 1 1 9z" fill="#fff"/>',
+ 'Часы':'<circle cx="12" cy="12" r="9" fill="#fff"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#30343b"/><path d="M12 5v1m0 12v1M5 12h1m12 0h1M12 12V7m0 5 4 2" stroke="#30343b" stroke-width="1.5" stroke-linecap="round"/>',
+ 'Настройки':'<path d="m10 2h4l.7 2.4 2 .9 2.3-1 2 3.5-1.8 1.8v2.2l1.8 1.8-2 3.5-2.3-1-2 .9L14 20h-4l-.7-2.4-2-.9-2.3 1-2-3.5 1.8-1.8v-2.2L3 8.4l2-3.5 2.3 1 2-.9z" fill="#fff"/><circle cx="12" cy="11" r="3.2" fill="#858b95"/>',
+ 'Dopamine':'<path d="M6 3h6a9 9 0 1 1 0 18H6z" fill="none" stroke="#fff" stroke-width="3"/><path d="M10 7h3a5 5 0 1 1 0 10h-3z" fill="#9b86ff"/>',
+ 'Cydia':'<path d="m12 2 9 5v10l-9 5-9-5V7z" fill="#fff"/><path d="m3 7 9 5 9-5M12 12v10" fill="none" stroke="#287cb9" stroke-width="1.5"/>',
+ 'Sileo':'<path d="M5 7c2-4 9-5 13-1 3 3 1 7-3 8l-5 1c-2 .5-2 2 0 2 2 0 4-1 5-2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M5 17c2 4 9 5 13 1" fill="none" stroke="#baf4e5" stroke-width="2"/>',
+ 'Zebra':'<path d="M4 5h16M4 9h16M4 13h16M4 17h16M4 21h16" stroke="#fff" stroke-width="2.5"/><path d="M4 7h16M4 15h16M4 19h16" stroke="#17191d" stroke-width="2.5"/>',
+ 'Телефон':'<path d="M7 3h3l2 5-2.5 2a14 14 0 0 0 4.5 4.5l2-2.5 5 2v3a3 3 0 0 1-3 3A16 16 0 0 1 4 6a3 3 0 0 1 3-3" fill="#fff"/>',
+ 'Safari':'<circle cx="12" cy="12" r="9" fill="#fff"/><circle cx="12" cy="12" r="7" fill="none" stroke="#147bd1"/><path d="m15.8 7.5-2.5 6-5.1 3 2.5-6z" fill="#f04c58"/><path d="m8.2 16.5 2.5-6 5.1-3-2.5 6z" fill="#167ed2"/>',
+ 'Музыка':'<path d="M14 4v11.5a3.5 3.5 0 1 1-2-3.2V7l8-2v8.5a3.5 3.5 0 1 1-2-3.2V3z" fill="#fff"/>'
+ };
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:72%;height:72%;stroke:none;fill:none">'+(art[name]||'<rect x="4" y="4" width="16" height="16" rx="4" fill="#fff"/><path d="M8 8h8v8H8z" fill="#888"/>')+'</svg>';
+}
+function appButton(a){return '<button class="app" data-app="'+a[0]+'" onclick="openApp(\\''+a[3]+'\\',\\''+a[0]+'\\')"><span class="app-icon" style="background:'+a[2]+'">'+appIconArtwork(a[0])+'</span><span class="app-label">'+a[0]+'</span></button>'}
 let homeEditMode=false,homePressTimer=null,pressedHomeApp=null,draggedHomeApp=null,suppressAppClick=false,suppressBlankClick=false;
 function drawHome(){const apps=visibleHomeApps();$('appGrid').innerHTML=apps.map(appButton).join('');$('dock').innerHTML=dockApps.slice(0,Number(pref('dockCount',4))).map(appButton).join('');}
 function setHomeEditMode(on){homeEditMode=!!on;$('home').classList.toggle('editing',homeEditMode);$('homeEditDone').classList.toggle('visible',homeEditMode);if(!on){document.querySelectorAll('.app.dragging').forEach(x=>x.classList.remove('dragging'));draggedHomeApp=null;}}
@@ -332,7 +357,8 @@ function openApp(id,name){
  document.querySelectorAll('.screen-app').forEach(x=>{x.classList.remove('open','closing')});
  $('detail').classList.remove('open');$('homeEditor').classList.remove('open');
  $('home').classList.remove('visible');
- target.classList.add('open');
+ target.classList.add('open','opening');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>target.classList.remove('opening')));
  if(id==='sileo')renderTab(currentTab||'today');
  if(id==='settings'){settingsCurrent='home';renderSettingsHome();renderPreferences()}
  if(id==='generic')renderGenericApp(name);
@@ -344,7 +370,7 @@ function closeApp(){
  const current=document.querySelector('.screen-app.open');
  if(!current){$('home').classList.add('visible');return}
  if(window.AppTransitionCore?.close)window.AppTransitionCore.close();
- current.classList.add('closing');current.classList.remove('open');
+ current.classList.remove('opening');current.classList.add('closing');current.classList.remove('open');
  clearTimeout(appTransitionTimer);
  appTransitionTimer=setTimeout(()=>{
   current.classList.remove('closing');
