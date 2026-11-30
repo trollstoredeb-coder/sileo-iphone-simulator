@@ -1,0 +1,39 @@
+name: Build C++ WebAssembly core
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/app_transition.cpp"
+      - ".github/workflows/build-wasm.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.64
+      - name: Compile C++ to WebAssembly
+        run: |
+          emcc src/app_transition.cpp -O3 \
+            -s MODULARIZE=1 \
+            -s EXPORT_NAME=AppTransitionModule \
+            -s EXPORTED_FUNCTIONS='["_app_open","_app_close","_app_is_open_state","_app_transition_duration"]' \
+            -s EXPORTED_RUNTIME_METHODS='["ccall"]' \
+            -o app_transition.js
+      - name: Commit generated WebAssembly files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app_transition.js app_transition.wasm
+          if git diff --cached --quiet; then
+            echo "No generated changes"
+          else
+            git commit -m "Build app transition WebAssembly core"
+            git push
+          fi
