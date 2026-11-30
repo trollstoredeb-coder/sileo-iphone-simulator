@@ -118,17 +118,17 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 .screen-app,.detail{font-size:calc(1em * var(--ui-text-scale,1))}
 .home .app-label{font-size:calc(11px * var(--ui-text-scale,1))}
 </style></head><body><div class="stage"><main class="device" id="device"><div class="wall"></div><div class="boot-overlay" id="bootOverlay"><div class="boot-mark">iPhone</div><div class="boot-spinner"></div><div class="boot-caption">STARTING UP</div></div>
-<div class="status" id="status" onclick="openControl()"><span id="statusTime">9:41</span><span class="status-right">▮▮▮ <span>◉</span><span>Wi‑Fi</span><span class="battery">100</span></span></div><div class="island"></div>
+<div class="status" id="status" onclick="openControl()"><span id="statusTime">9:41</span><span class="status-right"><span id="statusSignal">▮▮▮</span><span id="statusBluetooth">ᛒ</span><span id="statusWifi">Wi‑Fi</span><span class="battery">100</span></span></div><div class="island"></div>
 <section class="lock" id="lock" onclick="unlock()"><div class="lock-date" id="lockDate">Понедельник, 9 ноября</div><div class="lock-time" id="lockTime">9:41</div><div class="lock-bottom"><div class="round-control" onclick="event.stopPropagation();toggleFlashlight()">◉</div><div class="round-control" onclick="event.stopPropagation();openApp('generic','Камера')">📷</div></div><div class="lock-hint">Проведите вверх, чтобы разблокировать</div></section>
 <section class="home" id="home"><div class="widget-grid"><div class="widget"><div class="muted" id="widgetDate">ПОНЕДЕЛЬНИК</div><div class="large" id="widgetTime">9:41</div><div class="sub">Хорошего дня</div></div><div class="widget"><div class="muted">ПОГОДА · ТОКИО</div><div class="large">☀️ 18°</div><div class="sub">Ясно</div></div></div><div class="app-grid" id="appGrid"></div><div class="page-dots"><i></i><i></i></div><div class="dock" id="dock"></div></section>
 <button id="homeEditDone" onclick="closeHomeCustomizer()">Готово</button>
 <div class="home-editor" id="homeEditor">
  <h3>Настроить экран «Домой»</h3>
- <div class="editor-row"><span>Обои</span><select onchange="setPref('wallpaper',this.value)"><option>Сине-фиолетовые</option><option>Тёмные</option><option>Розовый закат</option><option>Морская волна</option><option>Графит</option></select></div>
- <div class="editor-row"><span>Размер иконок</span><input type="range" min="44" max="76" value="64" oninput="setPref('iconSize',Number(this.value))"></div>
- <div class="editor-row"><span>Столбцы</span><select onchange="setPref('columns',this.value)"><option>4</option><option>5</option><option>6</option></select></div>
- <div class="editor-row"><span>Подписи приложений</span><input type="checkbox" checked onchange="setPref('showLabels',this.checked)"></div>
- <div class="editor-row"><span>Иконок в Dock</span><select onchange="setPref('dockCount',this.value)"><option>4</option><option>5</option></select></div>
+ <div class="editor-row"><span>Обои</span><select id="homeWallpaper" onchange="setPref('wallpaper',this.value)"><option>Сине-фиолетовые</option><option>Тёмные</option><option>Розовый закат</option><option>Морская волна</option><option>Графит</option></select></div>
+ <div class="editor-row"><span>Размер иконок</span><input id="homeIconSize" type="range" min="44" max="76" value="64" oninput="setPref('iconSize',Number(this.value))"></div>
+ <div class="editor-row"><span>Столбцы</span><select id="homeColumns" onchange="setPref('columns',this.value)"><option>4</option><option>5</option><option>6</option></select></div>
+ <div class="editor-row"><span>Подписи приложений</span><input id="homeLabels" type="checkbox" checked onchange="setPref('showLabels',this.checked)"></div>
+ <div class="editor-row"><span>Иконок в Dock</span><select id="homeDockCount" onchange="setPref('dockCount',this.value)"><option>4</option><option>5</option></select></div>
  <div class="editor-actions"><button onclick="closeHomeCustomizer()">Готово</button><button class="secondary" onclick="resetHomeLayout()">Сбросить</button></div>
 </div>
 <section class="screen-app" id="dopamine">
@@ -144,7 +144,7 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 <section class="screen-app" id="settings"><div class="app-top"><button onclick="closeApp()">Готово</button><strong>Настройки</strong><span></span></div><div class="app-content" id="settingsContent"></div></section>
 <section class="screen-app" id="generic"><div class="app-top"><button onclick="closeApp()">Готово</button><strong id="genericTitle">Приложение</strong><span></span></div><div class="app-content"><div class="feature-card"><b>Приложение</b><p>Открой разделы и используй элементы интерфейса.</p></div></div></section>
 <section class="detail" id="detail"><div class="app-top"><button onclick="closeDetail()">‹ Назад</button><strong>Описание пакета</strong><span></span></div><div class="detail-body" id="detailBody"></div></section>
-<div class="sheet" id="control" onclick="closeControl()"><div class="panel" onclick="event.stopPropagation()"><div style="display:flex;justify-content:space-between;margin-bottom:14px"><b>Пункт управления</b><button onclick="closeControl()" style="border:0;background:none;color:#fff;font-size:20px">×</button></div><div class="cc-grid"><div class="cc-tile" onclick="toggleCC(this)"><span>✈️</span>Авиарежим</div><div class="cc-tile" onclick="toggleCC(this)"><span>📶</span>Wi‑Fi</div><div class="cc-tile" onclick="toggleCC(this)"><span>🔵</span>Bluetooth</div><div class="cc-tile" onclick="toggleCC(this)"><span>🌙</span>Фокус</div></div><input class="brightness" type="range" min="35" max="120" value="100" oninput="document.querySelector('.wall').style.filter='brightness('+this.value/100+')'"><div style="font-size:11px;color:#ddd">Яркость экрана</div></div></div>
+<div class="sheet" id="control" onclick="closeControl()"><div class="panel" onclick="event.stopPropagation()"><div style="display:flex;justify-content:space-between;margin-bottom:14px"><b>Пункт управления</b><button onclick="closeControl()" style="border:0;background:none;color:#fff;font-size:20px">×</button></div><div class="cc-grid"><div class="cc-tile" onclick="toggleCC('airplane',this)"><span>✈️</span>Авиарежим</div><div class="cc-tile" onclick="toggleCC('wifi',this)"><span>📶</span>Wi‑Fi</div><div class="cc-tile" onclick="toggleCC('bluetooth',this)"><span>🔵</span>Bluetooth</div><div class="cc-tile" onclick="toggleCC('focusOn',this)"><span>🌙</span>Фокус</div></div><input class="brightness" type="range" min="35" max="120" value="100" oninput="setPref('brightness',Number(this.value)*.85)"><div style="font-size:11px;color:#ddd">Яркость экрана</div></div></div>
 <div class="notify" id="notify" onclick="this.classList.remove('open')"><div class="notification"><b>Уведомления</b><p>Здесь будут отображаться уведомления симулятора.</p><small>Нажмите, чтобы закрыть</small></div></div><div class="toast" id="toast"></div><div class="home-indicator" onclick="homeAction()"></div>
 </main></div>
 <script>
@@ -196,7 +196,7 @@ const settingsPages={
  sounds:{title:'Звуки и тактильные сигналы',items:[['volume','Громкость звонка','range',70,0,100],['keyboardClicks','Звук клавиатуры','switch',true],['lockSound','Звук блокировки','switch',true],['haptics','Системная тактильная отдача','switch',true]]},
  focus:{title:'Фокусирование',items:[['focusOn','Не беспокоить','switch',false],['focusShare','Статус фокусирования','switch',true]]},
  notifications:{title:'Уведомления',items:[['notificationPreview','Показывать превью','select','Всегда',['Всегда','Когда разблокировано','Никогда']],['notificationStyle','Стиль уведомлений','select','Стандартный',['Стандартный','Компактный','Стек']],['notificationSounds','Звуки уведомлений','switch',true]]},
- general:{title:'Основные',items:[['iosVersion','Версия системы','info','iOS 17.2 · интерфейс симулятора'],['softwareUpdate','Обновление ПО','action','Проверить обновления'],['language','Язык','select','Русский',['Русский','English']],['resetSettings','Сбросить настройки','action','Сбросить настройки симулятора','danger']]},
+ general:{title:'Основные',items:[['iosVersion','Версия системы','info','iOS 17.2 · интерфейс симулятора'],['softwareUpdate','Обновление ПО','action','Проверить обновления'],['language','Язык','select','Русский',['Русский','English']],['bootAnimation','Анимация запуска','switch',true],['resetSettings','Сбросить настройки','action','Сбросить настройки симулятора','danger']]},
  battery:{title:'Аккумулятор',items:[['batteryPercent','Процент заряда','switch',true],['lowPower','Режим энергосбережения','switch',false],['batteryHealth','Состояние аккумулятора','info','100% · условное значение']]},
  storage:{title:'Хранилище iPhone',items:[['storageUsed','Использовано','info','42,6 ГБ из 256 ГБ'],['storageManage','Управление хранилищем','action','Показать приложения']]},
  accessibility:{title:'Универсальный доступ',items:[['reduceMotion','Уменьшение движения','switch',false],['increaseContrast','Повышение контраста','switch',false],['largerText','Увеличенный текст','switch',false],['transparency','Уменьшение прозрачности','switch',false]]},
@@ -275,7 +275,7 @@ let homeEditMode=false,homePressTimer=null,pressedHomeApp=null,draggedHomeApp=nu
 function drawHome(){const apps=visibleHomeApps();$('appGrid').innerHTML=apps.map(appButton).join('');$('dock').innerHTML=dockApps.slice(0,Number(pref('dockCount',4))).map(appButton).join('');}
 function setHomeEditMode(on){homeEditMode=!!on;$('home').classList.toggle('editing',homeEditMode);$('homeEditDone').classList.toggle('visible',homeEditMode);if(!on){document.querySelectorAll('.app.dragging').forEach(x=>x.classList.remove('dragging'));draggedHomeApp=null;}}
 function saveHomeOrder(){homeOrder=[...$('appGrid').querySelectorAll('.app')].map(x=>x.dataset.app);try{localStorage.setItem('sileoHomeOrder',JSON.stringify(homeOrder))}catch(e){}}
-function openHomeCustomizer(){unlock();setHomeEditMode(true);$('homeEditor').classList.add('open');}
+function openHomeCustomizer(){unlock();$('homeWallpaper').value=pref('wallpaper','Сине-фиолетовые');$('homeIconSize').value=pref('iconSize',64);$('homeColumns').value=pref('columns','4');$('homeLabels').checked=pref('showLabels',true);$('homeDockCount').value=pref('dockCount','4');setHomeEditMode(true);$('homeEditor').classList.add('open');}
 function closeHomeCustomizer(){$('homeEditor').classList.remove('open');setHomeEditMode(false);}
 function resetHomeLayout(){homeOrder=[];try{localStorage.removeItem('sileoHomeOrder')}catch(e){}prefs.iconSize=64;prefs.columns='4';prefs.showLabels=true;prefs.dockCount='4';savePrefs();drawHome();applySettingsEffects();toast('Рабочий стол сброшен')}
 function initHomeGestures(){
@@ -283,7 +283,7 @@ function initHomeGestures(){
  home.addEventListener('pointerdown',e=>{
   const app=e.target.closest('.app');pressedHomeApp=app;clearTimeout(homePressTimer);
   if(app){homePressTimer=setTimeout(()=>{setHomeEditMode(true);draggedHomeApp=app;app.classList.add('dragging')},380)}
-  else if(e.target===home||e.target.id==='appGrid'||e.target.classList.contains('page-dots')){homePressTimer=setTimeout(()=>{suppressBlankClick=true;openHomeCustomizer()},430)}
+  else if(e.target===home||e.target.id==='appGrid'||e.target.classList.contains('page-dots')){homePressTimer=setTimeout(()=>{suppressBlankClick=true;setTimeout(()=>suppressBlankClick=false,700);openHomeCustomizer()},430)}
  });
  document.addEventListener('pointermove',e=>{
   if(!draggedHomeApp||!homeEditMode)return;
@@ -293,7 +293,7 @@ function initHomeGestures(){
  });
  document.addEventListener('pointerup',()=>{
   clearTimeout(homePressTimer);
-  if(draggedHomeApp){suppressAppClick=true;draggedHomeApp.classList.remove('dragging');saveHomeOrder();toast('Положение иконок сохранено')}
+  if(draggedHomeApp){suppressAppClick=true;setTimeout(()=>suppressAppClick=false,700);draggedHomeApp.classList.remove('dragging');saveHomeOrder();toast('Положение иконок сохранено')}
   pressedHomeApp=null;draggedHomeApp=null;
  });
  home.addEventListener('click',e=>{
@@ -308,7 +308,7 @@ drawHome();
 initHomeGestures();
 function unlock(){ $('lock').classList.add('gone');$('home').classList.add('visible')}
 function openApp(id,name){
- unlock();document.querySelectorAll('.screen-app').forEach(x=>x.classList.remove('open'));
+ unlock();setHomeEditMode(false);document.querySelectorAll('.screen-app').forEach(x=>x.classList.remove('open'));
  $('detail').classList.remove('open');$('homeEditor').classList.remove('open');$('home').classList.remove('visible');
  const target=$(id);if(!target)return;target.classList.add('open');
  if(id==='sileo')renderTab(currentTab||'today');
@@ -449,7 +449,8 @@ function applySettingsEffects(){
  const wallpapers={'Сине-фиолетовые':'radial-gradient(ellipse at 20% 20%,#9c75d7 0,transparent 38%),radial-gradient(ellipse at 80% 72%,#137f9b 0,transparent 42%),linear-gradient(145deg,#203b68,#090e20)','Тёмные':'linear-gradient(145deg,#111827,#02040a)','Розовый закат':'radial-gradient(ellipse at 30% 20%,#ffb1c8,transparent 45%),linear-gradient(145deg,#9b4e83,#25224f)','Морская волна':'radial-gradient(ellipse at 70% 30%,#57d6c6,transparent 42%),linear-gradient(145deg,#075985,#06152e)','Графит':'linear-gradient(145deg,#606775,#111318)'};
  if(wall)wall.style.background=wallpapers[wp]||wallpapers['Сине-фиолетовые'];
  root.style.setProperty('--notif',pref('notificationStyle','Стандартный')==='Компактный'?'rgba(35,38,45,.76)':pref('notificationStyle','Стандартный')==='Стек'?'rgba(20,22,28,.94)':'rgba(35,38,45,.82)');
- if(device){device.classList.toggle('appearance-dark',pref('appearance','Авто')==='Тёмный');device.classList.toggle('appearance-light',pref('appearance','Авто')==='Светлый')}
+ if(device){device.classList.toggle('appearance-dark',pref('appearance','Авто')==='Тёмный');device.classList.toggle('appearance-light',pref('appearance','Авто')!=='Тёмный')}
+ const sig=$('statusSignal'),bt=$('statusBluetooth'),wifi=$('statusWifi');if(sig)sig.textContent=pref('airplane',false)?'✈︎':'▮▮▮';if(bt)bt.style.opacity=pref('bluetooth',true)?'1':'.25';if(wifi)wifi.style.opacity=pref('wifi',true)&&!pref('airplane',false)?'1':'.25';document.querySelectorAll('.cc-tile').forEach((el,i)=>{const keys=['airplane','wifi','bluetooth','focusOn'];el.classList.toggle('enabled',!!pref(keys[i],[false,true,true,false][i]))});
  const statusBattery=document.querySelector('.battery');if(statusBattery)statusBattery.style.display=pref('batteryPercent',true)?'grid':'none';
  const statusRight=document.querySelector('.status-right');if(statusRight)statusRight.style.opacity=pref('airplane',false)?'.55':'1';
 }
@@ -471,7 +472,7 @@ function addSource(){let v=$('sourceInput').value.trim();if(!v)return toast('В�
 function removeSource(i){sources.splice(i,1);save();renderTab('sources')}
 function openControl(){$('control').classList.add('open')}
 function closeControl(){$('control').classList.remove('open')}
-function toggleCC(el){el.style.background=el.style.background?'':'#147ee8'}
+function toggleCC(key,el){const fallback={airplane:false,wifi:true,bluetooth:true,focusOn:false};setPref(key,!pref(key,fallback[key]));el.classList.toggle('enabled',pref(key,fallback[key]));}
 function homeAction(){
  if($('control').classList.contains('open'))return closeControl();
  if($('notify').classList.contains('open')){$('notify').classList.remove('open');return}
