@@ -205,7 +205,7 @@ function renderGenericApp(name){
  content.innerHTML=views[name]||`<div class="feature-card"><b>${name}</b><p>Раздел приложения доступен в интерфейсе симулятора.</p></div><button class="primary" onclick="toast('Раздел открыт')">Открыть</button>`;
 }
 const appIconNames={'FaceTime':'phone','Календарь':'calendar','Фото':'paint','Камера':'camera','Погода':'sun','Часы':'clock','Настройки':'gear','Sileo':'apps','Cydia':'apps','Zebra':'apps','Safari':'globe','Музыка':'music','Телефон':'phone'};
-function appButton(a){const key=appIconNames[a[0]];return '<button class="app" onclick="openApp(\\''+a[3]+'\\',\\''+a[0]+'\\')"><span class="app-icon" style="background:'+a[2]+'">'+(key?ico(key):a[1])+'</span><span class="app-label">'+a[0]+'</span></button>'}
+function appButton(a){const key=appIconNames[a[0]];return '<button class="app" onclick="openApp(\''+a[3]+'\',\''+a[0]+'\')"><span class="app-icon" style="background:'+a[2]+'">'+(key?ico(key):a[1])+'</span><span class="app-label">'+a[0]+'</span></button>'}
 function drawHome(){let grid=appList.slice(0,8);$('appGrid').innerHTML=grid.map(appButton).join('');$('dock').innerHTML=appList.slice(8,12).map(appButton).join('');if(active.includes('Five Icon Dock')){$('dock').innerHTML+=appButton(['Телефон','☎️','#35b85b','generic'])}}
 drawHome();
 function unlock(){ $('lock').classList.add('gone');$('home').classList.add('visible')}
