@@ -224,7 +224,40 @@ function closeDetail(){$('detail').classList.remove('open')}
 function removeTweak(n){installed=installed.filter(x=>x!==n);active=active.filter(x=>x!==n);queue=queue.filter(x=>x!==n);save();applyEffects();closeDetail();renderTab(currentTab);toast(n+' удалён')}
 function queueInstall(n){if(!queue.includes(n))queue.push(n);save();toast(n+' добавлен в очередь');renderTab(currentTab)}
 function applyQueue(){if(!queue.length)return toast('Очередь пуста');queue.forEach(n=>{if(!installed.includes(n))installed.push(n);if(!active.includes(n))active.push(n)});let count=queue.length;queue=[];save();applyEffects();renderTab('queue');toast('Установлено в симуляторе: '+count)}
-function openTweak(n){let p=tweakData.find(x=>x[0]===n);if(!p)return;let enabled=active.includes(n);if(n==='Gravity'){$('detailBody').innerHTML=`<div style="font-size:58px">🪐</div><h2>Gravity</h2><p>Физика иконок с датчиками движения</p><div class="setting-row"><span>Включить твик</span><button class="switch ${enabled?'on':''}" onclick="toggleTweak('Gravity')"></button></div><div class="feature-card"><b>Наклоняй и тряси iPhone</b><p>Иконки смещаются вслед за наклоном телефона, а при встряхивании падают и переворачиваются с эффектом отскока.</p></div><button class="primary" onclick="enableGravityMotion()">Включить датчики движения</button><button class="primary" style="background:#777" onclick="removeTweak('Gravity')">Удалить пакет</button><button class="primary" style="background:#777;margin-top:0" onclick="closeDetail()">Готово</button>`;$('detail').classList.add('open');return}$('detailBody').innerHTML=`<div style="font-size:58px">${p[1]}</div><h2>${n}</h2><p>${p[2]}</p><div class="setting-row"><span>Включить твик</span><button class="switch ${enabled?'on':''}" id="tweakSwitch" onclick="toggleTweak('${n}')"></button></div><div class="feature-card"><b>Что делает</b><p>${p[3]}. Изменения применяются сразу к интерфейсу симулятора.</p></div><button class="primary" style="background:#777" onclick="removeTweak('${n}')">Удалить пакет</button><button class="primary" style="margin-top:0" onclick="closeDetail()">Готово</button>`;$('detail').classList.add('open')}
+
+const tweakOptions={
+ 'SnowBoard':[['iconStyle','Форма иконок','select','Скруглённые',['Скруглённые','Круглые','Квадратные']],['snowSize','Размер иконок','range',64,44,76],['snowLabels','Подписи приложений','switch',true],['snowShadow','Тени иконок','switch',true]],
+ 'Cylinder Reborn':[['cylinderEffect','Эффект перехода','select','Cylinder',['Cylinder','Cube','Fade','Flip','Cards']],['cylinderSpeed','Скорость анимации','range',55,20,120],['cylinderDepth','Глубина эффекта','range',50,0,100]],
+ 'Gravity':[['gravityPower','Сила гравитации','range',65,10,100],['gravityBounce','Сила отскока','range',60,0,100],['gravityIdle','Плавное покачивание','switch',true],['gravitySensors','Использовать датчики движения','switch',false]],
+ 'Velvet 2':[['velvetStyle','Стиль уведомлений','select','Стекло',['Стекло','Матовые','Тёмные','Светлые']],['velvetBlur','Размытие карточек','range',75,0,100],['velvetCorners','Скругление карточек','range',18,8,30]],
+ 'Lynx 2':[['lynxCompact','Компактные иконки','switch',true],['lynxStatus','Процент батареи в строке','switch',true],['lynxDockBlur','Размытие Dock','range',65,0,100],['lynxHideLabels','Скрыть подписи','switch',false]],
+ 'Atria':[['atriaColumns','Количество столбцов','select','4',['4','5','6']],['atriaSize','Размер иконок','range',60,44,76],['atriaGap','Расстояние между иконками','range',18,4,30],['atriaWidgets','Показывать виджеты','switch',true]],
+ 'Five Icon Dock':[['dockApps','Количество иконок в Dock','select','5',['4','5']],['dockStyle','Стиль Dock','select','Стекло',['Стекло','Тёмный','Светлый']]],
+ 'Prysm':[['prysmLayout','Макет пункта управления','select','Классический',['Классический','Компактный','Расширенный']],['prysmBlur','Размытие панели','range',80,0,100],['prysmTiles','Крупные переключатели','switch',true]],
+ 'ColorFlow 5':[['colorAccent','Цвет акцента','select','Синий',['Синий','Фиолетовый','Зелёный','Розовый','Оранжевый']],['colorSaturation','Насыщенность','range',65,0,100],['colorGradient','Градиентные элементы','switch',true]],
+ 'Complications':[['complicationsWidgets','Виджеты на экране блокировки','switch',true],['complicationsClock','Стиль часов','select','Крупные',['Крупные','Компактные','Тонкие']],['complicationsDate','Показывать дату','switch',true]],
+ 'Choicy':[['choicyEnabled','Управление твиками приложений','switch',true],['choicyMode','Режим','select','По умолчанию',['По умолчанию','Отключить инъекции','Выборочно']]],
+ 'Filza File Manager':[['filzaHidden','Показывать скрытые файлы','switch',false],['filzaSort','Сортировка файлов','select','По имени',['По имени','По дате','По размеру']]],
+ 'NewTerm 2':[['termTheme','Цветовая тема','select','Тёмная',['Тёмная','Светлая','Зелёный терминал']],['termFont','Размер шрифта','range',14,10,22]],
+ 'Dopamine':[['dopamineTheme','Тема менеджера','select','Системная',['Системная','Светлая','Тёмная']],['dopamineNotifications','Уведомления о статусе','switch',true]],
+ 'ElleKit':[['ellekitStatus','Показывать статус инъекций','switch',true]]
+};
+function renderTweakOptions(n){
+ const rows=tweakOptions[n]||[];
+ return rows.map(([key,label,type,def,a,b])=>{
+  const v=pref(key,def);
+  if(type==='switch')return '<div class="settings-control"><span>'+label+'</span><input type="checkbox" '+(v?'checked':'')+' onchange="setPref(\''+key+'\',this.checked)"></div>';
+  if(type==='range')return '<div class="settings-control"><span>'+label+'</span><input type="range" min="'+a+'" max="'+b+'" value="'+v+'" oninput="setPref(\''+key+'\',Number(this.value))"></div>';
+  return '<div class="settings-control"><span>'+label+'</span><select onchange="setPref(\''+key+'\',this.value)">'+b.map(x=>'<option '+(String(v)===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>';
+ }).join('');
+}
+function openTweak(n){
+ const p=tweakData.find(x=>x[0]===n);if(!p)return;
+ const enabled=active.includes(n),options=tweakOptions[n]||[];
+ let extra=n==='Gravity'?'<button class="primary" onclick="enableGravityMotion()">Разрешить датчики движения</button>':'';
+ $('detailBody').innerHTML='<div style="font-size:52px">'+p[1]+'</div><h2>'+n+'</h2><p>'+p[2]+'</p><div class="settings-card"><div class="settings-control"><span>Включить твик</span><input type="checkbox" '+(enabled?'checked':'')+' onchange="toggleTweak(\''+n+'\')"></div>'+renderTweakOptions(n)+'</div><p class="settings-note">'+p[3]+'. Все параметры сохраняются локально и меняют только внешний вид симулятора.</p>'+extra+'<button class="primary" style="background:#e8e8ed;color:#d33" onclick="removeTweak(\''+n+'\')">Удалить пакет</button><button class="primary" style="margin-top:0" onclick="closeDetail()">Готово</button>';
+ $('detail').classList.add('open');
+}
 function toggleTweak(n){active=active.includes(n)?active.filter(x=>x!==n):[...active,n];save();applyEffects();openTweak(n);toast(active.includes(n)?'Твик включён':'Твик выключен')}
 let gravityMotionOn=false,lastShake=0;async function enableGravityMotion(){try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){let p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw new Error('Доступ к датчикам не разрешён')}if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){let p=await DeviceMotionEvent.requestPermission();if(p!=='granted')throw new Error('Доступ к датчикам движения не разрешён')}window.addEventListener('deviceorientation',gravityOrientation);window.addEventListener('devicemotion',gravityShake);gravityMotionOn=true;$('device').classList.add('motion-active');toast('Датчики включены — наклоняй телефон')}catch(e){toast(e.message||'Браузер не дал доступ к датчикам')}}
 function gravityOrientation(e){if(!gravityMotionOn||!active.includes('Gravity'))return;let x=Math.max(-1,Math.min(1,(e.gamma||0)/35)),y=Math.max(-1,Math.min(1,(e.beta||0)/45));document.querySelectorAll('#appGrid .app,#dock .app').forEach((el,i)=>{let factor=1+(i%4)*.12;el.style.transform='translate3d('+(x*17*factor)+'px,'+(y*15*factor)+'px,0) rotate('+(x*8)+'deg)'})}
@@ -276,18 +309,18 @@ function renderPreferences(){
 }
 function applySettingsEffects(){
  const root=document.documentElement;
- root.style.setProperty('--icon-radius',(pref('iconRadius',22))+'%');
- document.body.classList.toggle('no-labels',!pref('showLabels',true));
- document.body.classList.toggle('no-shadow',!pref('iconShadow',true));
+ const shape=pref('iconStyle','Скруглённые');const shapeRadius=shape==='Круглые'?50:shape==='Квадратные'?8:pref('iconRadius',22);root.style.setProperty('--icon-radius',shapeRadius+'%');
+ document.body.classList.toggle('no-labels',!pref('snowLabels',pref('showLabels',true))||pref('lynxHideLabels',false));
+ document.body.classList.toggle('no-shadow',!pref('snowShadow',pref('iconShadow',true)));
  document.body.classList.toggle('reduce-motion',pref('reduceMotion',false));
  document.body.classList.toggle('large-labels',pref('largerText',false));
- document.body.classList.toggle('tint',active.includes('ColorFlow 5'));
- const size=pref('iconSize',64);root.style.setProperty('--home-icon-size',size+'px');
- const cols=Number(pref('columns',4));const grid=$('appGrid');if(grid)grid.style.gridTemplateColumns='repeat('+cols+',1fr)';
+ document.body.classList.toggle('tint',active.includes('ColorFlow 5'));const accents={'Синий':'#0a84ff','Фиолетовый':'#9b59d0','Зелёный':'#30a46c','Розовый':'#ec5a91','Оранжевый':'#f08a32'};root.style.setProperty('--accent',accents[pref('colorAccent','Синий')]||'#0a84ff');
+ const size=pref('snowSize',pref('atriaSize',pref('iconSize',64)));root.style.setProperty('--home-icon-size',size+'px');
+ const cols=Number(pref('atriaColumns',pref('columns',4)));const grid=$('appGrid');if(grid)grid.style.gridTemplateColumns='repeat('+cols+',1fr)';
  const brightness=pref('brightness',85);const wall=document.querySelector('.wall');if(wall)wall.style.filter='brightness('+brightness/85+')';
  const wp=pref('wallpaper','Сине-фиолетовые');
  const wallpapers={'Сине-фиолетовые':'radial-gradient(ellipse at 20% 20%,#9c75d7 0,transparent 38%),radial-gradient(ellipse at 80% 72%,#137f9b 0,transparent 42%),linear-gradient(145deg,#203b68,#090e20)','Тёмные':'linear-gradient(145deg,#111827,#02040a)','Розовый закат':'radial-gradient(ellipse at 30% 20%,#ffb1c8,transparent 45%),linear-gradient(145deg,#9b4e83,#25224f)','Морская волна':'radial-gradient(ellipse at 70% 30%,#57d6c6,transparent 42%),linear-gradient(145deg,#075985,#06152e)','Графит':'linear-gradient(145deg,#606775,#111318)'};
- if(wall)wall.style.background=wallpapers[wp]||wallpapers['Сине-фиолетовые'];
+ if(wall)wall.style.background=wallpapers[wp]||wallpapers['Сине-фиолетовые'];const notifStyle=pref('velvetStyle','Стекло');document.documentElement.style.setProperty('--notif',notifStyle==='Тёмные'?'rgba(20,22,28,.94)':notifStyle==='Светлые'?'rgba(245,245,250,.9)':'rgba(35,38,45,.82)');
  const app=$('settings');if(app){app.classList.toggle('dark-settings',pref('appearance','Авто')==='Тёмный')}
 }
 
