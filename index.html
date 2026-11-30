@@ -352,7 +352,7 @@ drawHome();
 initHomeGestures();
 function unlock(){ $('lock').classList.add('gone');$('home').classList.add('visible')}
 let appTransitionTimer=0,appTransitionOrigin='50% 50%';
-function appTransitionMs(){const speed=Number(pref('animationSpeed',1));return Math.round(520/Math.max(.5,Math.min(2,speed)));}
+function appTransitionMs(){const parsed=parseFloat(String(pref('animationSpeed','1×')).replace('×',''));const speed=Number.isFinite(parsed)?parsed:1;return Math.round(520/Math.max(.5,Math.min(2,speed)));}
 function setAppTransitionOrigin(name,target){
  const icon=[...document.querySelectorAll('.app')].find(x=>x.dataset.app===name);
  if(!icon){appTransitionOrigin='50% 50%';return}
