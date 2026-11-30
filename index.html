@@ -313,7 +313,7 @@ function appIconArtwork(name){
  };
  return '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:72%;height:72%;stroke:none;fill:none">'+(art[name]||'<rect x="4" y="4" width="16" height="16" rx="4" fill="#fff"/><path d="M8 8h8v8H8z" fill="#888"/>')+'</svg>';
 }
-function appButton(a){return '<button class="app" data-app="'+a[0]+'" onclick="openApp(\\''+a[3]+'\\',\\''+a[0]+'\\')"><span class="app-icon" style="background:'+a[2]+'">'+appIconArtwork(a[0])+'</span><span class="app-label">'+a[0]+'</span></button>'}
+function appButton(a){return '<button class="app" data-app="'+a[0]+'" onclick="openApp(\''+a[3]+'\',\''+a[0]+'\')"><span class="app-icon" style="background:'+a[2]+'">'+appIconArtwork(a[0])+'</span><span class="app-label">'+a[0]+'</span></button>'}
 let homeEditMode=false,homePressTimer=null,pressedHomeApp=null,draggedHomeApp=null,suppressAppClick=false,suppressBlankClick=false;
 function drawHome(){const apps=visibleHomeApps();$('appGrid').innerHTML=apps.map(appButton).join('');$('dock').innerHTML=dockApps.slice(0,Number(pref('dockCount',4))).map(appButton).join('');}
 function setHomeEditMode(on){homeEditMode=!!on;$('home').classList.toggle('editing',homeEditMode);$('homeEditDone').classList.toggle('visible',homeEditMode);if(!on){document.querySelectorAll('.app.dragging').forEach(x=>x.classList.remove('dragging'));draggedHomeApp=null;}}
