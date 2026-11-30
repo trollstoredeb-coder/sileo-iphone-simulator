@@ -3,6 +3,7 @@
 namespace {
   bool app_is_open = false;
   constexpr int kTransitionMs = 380;
+  constexpr int kEasingProfile = 1;
 }
 
 extern "C" {
@@ -22,5 +23,9 @@ extern "C" {
 
   EMSCRIPTEN_KEEPALIVE int app_transition_duration() {
     return kTransitionMs;
+  }
+
+  EMSCRIPTEN_KEEPALIVE int app_transition_easing() {
+    return kEasingProfile;
   }
 }
