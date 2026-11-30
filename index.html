@@ -34,9 +34,10 @@ button:active{filter:brightness(.92)}
 *{scrollbar-width:none}
 @media(max-height:730px){.home{padding-top:55px}.dock{height:76px;bottom:20px}.page-dots{bottom:105px}}
 
+.device.flashlight-on .wall{filter:brightness(1.45)}
 </style></head><body><div class="stage"><main class="device" id="device"><div class="wall"></div>
 <div class="status" id="status" onclick="openControl()"><span id="statusTime">9:41</span><span class="status-right">▮▮▮ <span>◉</span><span>Wi‑Fi</span><span class="battery">100</span></span></div><div class="island"></div>
-<section class="lock" id="lock" onclick="unlock()"><div class="lock-date" id="lockDate">Понедельник, 9 ноября</div><div class="lock-time" id="lockTime">9:41</div><div class="lock-bottom"><div class="round-control" onclick="event.stopPropagation();toast('Фонарик включён · демо')">◉</div><div class="round-control" onclick="event.stopPropagation();toast('Камера · демо')">📷</div></div><div class="lock-hint">Проведите вверх, чтобы разблокировать</div></section>
+<section class="lock" id="lock" onclick="unlock()"><div class="lock-date" id="lockDate">Понедельник, 9 ноября</div><div class="lock-time" id="lockTime">9:41</div><div class="lock-bottom"><div class="round-control" onclick="event.stopPropagation();toggleFlashlight()">◉</div><div class="round-control" onclick="event.stopPropagation();openApp('generic','Камера')">📷</div></div><div class="lock-hint">Проведите вверх, чтобы разблокировать</div></section>
 <section class="home" id="home"><div class="widget-grid"><div class="widget"><div class="muted" id="widgetDate">ПОНЕДЕЛЬНИК</div><div class="large" id="widgetTime">9:41</div><div class="sub">Хорошего дня</div></div><div class="widget"><div class="muted">ПОГОДА · ТОКИО</div><div class="large">☀️ 18°</div><div class="sub">Ясно</div></div></div><div class="app-grid" id="appGrid"></div><div class="page-dots"><i></i><i></i></div><div class="dock" id="dock"></div></section>
 <section class="screen-app" id="sileo"><div class="app-top"><button onclick="closeApp()">Готово</button><strong id="sileoTitle">Сегодня</strong><button onclick="toast('Меню Sileo')">•••</button></div><div class="sileo-brand"><h1>Sileo</h1><p>Package Manager</p></div><div class="app-content" id="sileoContent"></div><nav class="tabbar" id="tabbar"></nav></section>
 <section class="screen-app" id="settings"><div class="app-top"><button onclick="closeApp()">Готово</button><strong>Настройки</strong><span></span></div><div class="app-content"><div class="section-title">Основные</div><div class="setting-row">Об этом устройстве <b>›</b></div><div class="setting-row">Обновление ПО <small>iOS 17.2</small></div><div class="setting-row">Хранилище iPhone <small>256 ГБ</small></div><div class="section-title">Настройки твиков</div><div id="tweakPreferences"></div><div class="section-title">Jailbreak</div><div class="setting-row">Dopamine <button class="pill-btn" onclick="openDopamine()">Открыть</button></div><div class="section-title">Симулятор</div><div class="setting-row">Сбросить настройки <button class="pill-btn" onclick="resetTweaks()">Сбросить</button></div><div class="setting-row">Версия <small>iPhone Simulator 2.0</small></div></div></section>
@@ -64,11 +65,12 @@ const tweakData=[
 ['Dopamine','💉','Jailbreak manager','Менеджер jailbreak в демонстрационном режиме — без изменения настоящей iOS'],
 ['ElleKit','🧬','Tweak injection','Информационный пакет для симулятора']
 ];
-let installed=JSON.parse(localStorage.getItem('sileoInstalled')||'["SnowBoard","Cylinder Reborn","Velvet 2"]');
-let active=JSON.parse(localStorage.getItem('sileoActive')||'["SnowBoard","Cylinder Reborn","Velvet 2"]');
-let queue=[],sources=JSON.parse(localStorage.getItem('sileoSources')||'["Chariz","Havoc","BigBoss"]'),currentTab='today';
+function readList(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return Array.isArray(value)?value:fallback}catch(e){return fallback}}
+let installed=readList('sileoInstalled',["SnowBoard","Cylinder Reborn","Velvet 2"]);
+let active=readList('sileoActive',["SnowBoard","Cylinder Reborn","Velvet 2"]);
+let queue=readList('sileoQueue',[]),sources=readList('sileoSources',["Chariz","Havoc","BigBoss"]),currentTab='today';
 const $=id=>document.getElementById(id);
-function save(){localStorage.setItem('sileoInstalled',JSON.stringify(installed));localStorage.setItem('sileoActive',JSON.stringify(active));localStorage.setItem('sileoSources',JSON.stringify(sources))}
+function save(){try{localStorage.setItem('sileoInstalled',JSON.stringify(installed));localStorage.setItem('sileoActive',JSON.stringify(active));localStorage.setItem('sileoQueue',JSON.stringify(queue));localStorage.setItem('sileoSources',JSON.stringify(sources))}catch(e){toast('Не удалось сохранить настройки в браузере')}}
 function clock(){const d=new Date(),t=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),date=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});$('statusTime').textContent=t;$('lockTime').textContent=t;$('widgetTime').textContent=t;$('lockDate').textContent=date;$('widgetDate').textContent=date.toUpperCase()}clock();setInterval(clock,1000);
 function renderGenericApp(name){
  $('genericTitle').textContent=name;
@@ -152,5 +154,17 @@ function homeAction(){
  if(!$('lock').classList.contains('gone'))return unlock();
  toast('Главный экран');
 }
-let sx=0,sy=0;const device=$('device');device.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});device.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(sy<55&&dy>55){openControl();return}if(sy>innerHeight-90&&dy<-60){homeAction();return}if(!$('lock').classList.contains('gone')&&dy<-40){unlock();return}if(dy>90&&sy<110){$('notify').classList.add('open')}},{passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')homeAction()});applyEffects();
+let sx=0,sy=0;const device=$('device');
+device.addEventListener('touchstart',e=>{const p=e.changedTouches[0];sx=p.clientX;sy=p.clientY},{passive:true});
+device.addEventListener('touchend',e=>{
+ const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy,rect=device.getBoundingClientRect();
+ if(Math.abs(dy)<45||Math.abs(dy)<Math.abs(dx))return;
+ if(sy<rect.top+58&&dy>55){if(sx>rect.left+rect.width*.55)openControl();else $('notify').classList.add('open');return}
+ if(sy>rect.bottom-105&&dy<-55){homeAction();return}
+ if(!$('lock').classList.contains('gone')&&dy<-40){unlock();return}
+ if(dy>90&&sy<rect.top+115)$('notify').classList.add('open');
+},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')homeAction()});
+function toggleFlashlight(){device.classList.toggle('flashlight-on');toast(device.classList.contains('flashlight-on')?'Фонарик включён':'Фонарик выключен')}
+applyEffects();
 </script></body></html>
