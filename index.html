@@ -71,6 +71,13 @@ body.square-icons .app-icon{border-radius:18%}
 body.round-icons .app-icon{border-radius:50%}
 body.no-shadow .app-icon{box-shadow:none}
 body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+
+#settings.dark-settings{background:#000;color:#f5f5f7}
+#settings.dark-settings .app-top,#settings.dark-settings .app-content{background:#000;color:#f5f5f7}
+#settings.dark-settings .settings-profile,#settings.dark-settings .settings-group,#settings.dark-settings .settings-card,#settings.dark-settings .settings-item,#settings.dark-settings .settings-action{background:#1c1c1e;color:#f5f5f7;border-color:#38383a}
+#settings.dark-settings .settings-control{border-color:#38383a}
+#settings.dark-settings .settings-search{background:#2c2c2e;color:#fff}
+#settings.dark-settings .settings-heading,#settings.dark-settings .settings-note{color:#98989f}
 </style></head><body><div class="stage"><main class="device" id="device"><div class="wall"></div>
 <div class="status" id="status" onclick="openControl()"><span id="statusTime">9:41</span><span class="status-right">▮▮▮ <span>◉</span><span>Wi‑Fi</span><span class="battery">100</span></span></div><div class="island"></div>
 <section class="lock" id="lock" onclick="unlock()"><div class="lock-date" id="lockDate">Понедельник, 9 ноября</div><div class="lock-time" id="lockTime">9:41</div><div class="lock-bottom"><div class="round-control" onclick="event.stopPropagation();toggleFlashlight()">◉</div><div class="round-control" onclick="event.stopPropagation();openApp('generic','Камера')">📷</div></div><div class="lock-hint">Проведите вверх, чтобы разблокировать</div></section>
@@ -119,7 +126,7 @@ const settingsGroups=[
  ['Персонализация', [['display','Экран и яркость','display','#1687ee','page'],['wallpaper','Обои','paint','#9b6bd3','page'],['homescreen','Экран «Домой»','home','#34aadc','page'],['sounds','Звуки и тактильные сигналы','volume','#fa3c3c','page'],['focus','Фокусирование','moon','#6d6ade','page']]],
  ['Устройство', [['general','Основные','gear','#8e8e93','page'],['notifications','Уведомления','bell','#ff9f0a','page'],['battery','Аккумулятор','battery','#34c759','page'],['storage','Хранилище iPhone','storage','#1687ee','page'],['accessibility','Универсальный доступ','accessibility','#1687ee','page']]],
  ['Конфиденциальность', [['privacy','Конфиденциальность и безопасность','lock','#8e8e93','page'],['siri','Siri и поиск','search','#6d6ade','page'],['apps','Приложения','apps','#1687ee','page']]],
- ['Симулятор', [['tweaks','Настройки установленных твиков','apps','#34aadc','page'],['about','Об этом симуляторе','user','#8e8e93','page']]]
+ ['Сервисы Apple', [['screenTime','Экранное время','clock','#6d6ade','page'],['faceid','Face ID и код-пароль','lock','#8e8e93','page'],['wallet','Wallet и Apple Pay','apps','#111111','page'],['passwords','Пароли','lock','#ff9f0a','page'],['icloud','iCloud','globe','#1687ee','page'],['gamecenter','Game Center','apps','#34aadc','page'],['emergency','Экстренный вызов — SOS','phone','#e04444','page'],['vpn','VPN и управление устройством','lock','#8e8e93','page']]],\n ['Приложения Apple', [['safariSettings','Safari','globe','#1687ee','page'],['appstoreSettings','App Store','apps','#1687ee','page'],['cameraSettings','Камера','camera','#8e8e93','page'],['photosSettings','Фото','paint','#34aadc','page'],['keyboardSettings','Клавиатура','apps','#8e8e93','page']]],\n ['Симулятор', [['tweaks','Настройки установленных твиков','apps','#34aadc','page'],['about','Об этом симуляторе','user','#8e8e93','page']]]
 ];
 const settingsPages={
  display:{title:'Экран и яркость',note:'Настройки внешнего вида применяются к экрану симулятора.',items:[['appearance','Внешний вид','select','Авто',['Авто','Светлый','Тёмный']],['brightness','Яркость','range',85,35,120],['textSize','Размер текста','range',100,85,125],['boldText','Жирный текст','switch',false],['autoLock','Автоблокировка','select','2 минуты',['30 секунд','1 минута','2 минуты','5 минут','Никогда']]]},
@@ -135,7 +142,21 @@ const settingsPages={
  privacy:{title:'Конфиденциальность и безопасность',items:[['analytics','Отправка аналитики','switch',false],['tracking','Запросы на отслеживание','switch',true],['locationServices','Службы геолокации','switch',true],['privacyNote','Примечание','info','Переключатели сохраняются только в браузере.']]},
  siri:{title:'Siri и поиск',items:[['siriEnabled','Слушать «Привет, Siri»','switch',true],['siriSideButton','Вызов боковой кнопкой','switch',true],['searchSuggestions','Предложения поиска','switch',true]]},
  apps:{title:'Приложения',items:[['appList','Установленные приложения','info','FaceTime, Фото, Камера, Safari, Sileo и другие']]},
- cellular:{title:'Сотовая связь',items:[['cellularData','Сотовые данные','switch',true],['dataRoaming','Роуминг данных','switch',false]]}
+ cellular:{title:'Сотовая связь',items:[['cellularData','Сотовые данные','switch',true],['dataRoaming','Роуминг данных','switch',false]]},
+ screenTime:{title:'Экранное время',items:[['screenTimeEnabled','Отслеживать активность','switch',true],['downtime','В покое','switch',false],['appLimits','Лимиты приложений','action','Настроить лимиты'],['contentRestrictions','Контент и конфиденциальность','switch',false]]},
+ faceid:{title:'Face ID и код-пароль',items:[['faceUnlock','Разблокировка Face ID','switch',true],['attention','Распознавание внимания','switch',true],['passcode','Код-пароль','info','Веб-симулятор не хранит и не проверяет код-пароли.']]},
+ wallet:{title:'Wallet и Apple Pay',items:[['walletExpress','Экспресс-режим','switch',false],['walletPasses','Карты и билеты','info','В этом макете карты не добавляются.']]},
+ passwords:{title:'Пароли',items:[['passwordAutofill','Автозаполнение паролей','switch',true],['passwordSecurity','Рекомендации по безопасности','info','Демонстрационные настройки; реальные пароли не хранятся.']]},
+ icloud:{title:'iCloud',items:[['icloudPhotos','Фото iCloud','switch',false],['icloudDrive','iCloud Drive','switch',true],['icloudBackup','Резервная копия','info','Резервное копирование не выполняется.']]},
+ gamecenter:{title:'Game Center',items:[['gamecenterEnabled','Game Center','switch',true],['nearbyPlayers','Игроки поблизости','switch',false]]},
+ emergency:{title:'Экстренный вызов — SOS',items:[['sosSideButton','Вызов боковой кнопкой','switch',true],['sosCountdown','Звук обратного отсчёта','switch',true]]},
+ vpn:{title:'VPN и управление устройством',items:[['vpnStatus','Статус VPN','info','Не подключено'],['deviceManagement','Управление устройством','info','Профили не установлены.']]},
+ safariSettings:{title:'Safari',items:[['safariSearch','Поисковая система','select','Google',['Google','DuckDuckGo','Bing']],['safariBlockPopups','Блокировка всплывающих окон','switch',true],['safariPreventTracking','Запрет перекрёстного отслеживания','switch',true]]},
+ appstoreSettings:{title:'App Store',items:[['autoDownloads','Автоматические загрузки','switch',true],['inAppRatings','Оценки и отзывы в приложениях','switch',true],['appUpdates','Обновления приложений','switch',true]]},
+ cameraSettings:{title:'Камера',items:[['cameraGrid','Сетка','switch',false],['cameraMirror','Передняя камера зеркально','switch',true],['cameraFormats','Форматы','select','Высокоэффективный',['Высокоэффективный','Наиболее совместимый']]]},
+ photosSettings:{title:'Фото',items:[['photosIcloud','Фото iCloud','switch',false],['photosShared','Общие альбомы','switch',true],['photosAutoplay','Автовоспроизведение видео','switch',true]]},
+ keyboardSettings:{title:'Клавиатура',items:[['autoCorrection','Автокоррекция','switch',true],['predictive','Предиктивный набор','switch',true],['emoji','Стикеры и эмодзи','switch',true],['keyboardHaptics','Тактильный отклик','switch',true]]},
+ about:{title:'Об этом симуляторе',items:[['simVersion','Версия','info','iPhone Simulator · build 3.0'],['simPlatform','Платформа','info','Веб-интерфейс iOS-style'],['simData','Хранение настроек','info','Локально в браузере']]}
 };
 
 const appList=[['FaceTime','📹','#35b85b','generic'],['Календарь','📅','#fff','generic'],['Фото','🌈','#fff','generic'],['Камера','📷','#50545c','generic'],['Погода','☀️','#329ce3','generic'],['Часы','⏱️','#30343b','generic'],['Настройки','⚙️','#8d929c','settings'],['Sileo','S','#149d80','sileo'],['Cydia','📦','#3697d4','generic'],['Zebra','🦓','#303943','generic'],['Safari','🧭','#2787d8','generic'],['Музыка','♫','#e34b67','generic']];
