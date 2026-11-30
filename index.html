@@ -117,6 +117,12 @@ body.less-transparency .widget,body.less-transparency .dock,body.less-transparen
 body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 .screen-app,.detail{font-size:calc(1em * var(--ui-text-scale,1))}
 .home .app-label{font-size:calc(11px * var(--ui-text-scale,1))}
+
+/* Native-style app transitions; timings and easing are coordinated by the C++ core. */
+.screen-app{transform:scale(.88);opacity:0;filter:blur(8px);transition:transform .38s cubic-bezier(.2,.82,.2,1),opacity .24s ease,filter .32s ease;will-change:transform,opacity,filter}
+.screen-app.open{display:flex;animation:none;transform:scale(1);opacity:1;filter:blur(0)}
+.screen-app.closing{display:flex;transform:scale(.88);opacity:0;filter:blur(8px);pointer-events:none}
+@media(prefers-reduced-motion:reduce){.screen-app{transition:none!important}}
 </style></head><body><div class="stage"><main class="device" id="device"><div class="wall"></div><div class="boot-overlay" id="bootOverlay"><div class="boot-mark">iPhone</div><div class="boot-spinner"></div><div class="boot-caption">STARTING UP</div></div>
 <div class="status" id="status" onclick="openControl()"><span id="statusTime">9:41</span><span class="status-right"><span id="statusSignal">▮▮▮</span><span id="statusBluetooth">ᛒ</span><span id="statusWifi">Wi‑Fi</span><span class="battery">100</span></span></div><div class="island"></div>
 <section class="lock" id="lock" onclick="unlock()"><div class="lock-date" id="lockDate">Понедельник, 9 ноября</div><div class="lock-time" id="lockTime">9:41</div><div class="lock-bottom"><div class="round-control" onclick="event.stopPropagation();toggleFlashlight()">◉</div><div class="round-control" onclick="event.stopPropagation();openApp('generic','Камера')">📷</div></div><div class="lock-hint">Проведите вверх, чтобы разблокировать</div></section>
@@ -307,19 +313,32 @@ function initHomeGestures(){
 drawHome();
 initHomeGestures();
 function unlock(){ $('lock').classList.add('gone');$('home').classList.add('visible')}
+let appTransitionTimer=0;
 function openApp(id,name){
- unlock();setHomeEditMode(false);document.querySelectorAll('.screen-app').forEach(x=>x.classList.remove('open'));
- $('detail').classList.remove('open');$('homeEditor').classList.remove('open');$('home').classList.remove('visible');
- const target=$(id);if(!target)return;target.classList.add('open');
+ unlock();setHomeEditMode(false);
+ const target=$(id);if(!target)return;
+ document.querySelectorAll('.screen-app').forEach(x=>{x.classList.remove('open','closing')});
+ $('detail').classList.remove('open');$('homeEditor').classList.remove('open');
+ $('home').classList.remove('visible');
+ target.classList.add('open');
  if(id==='sileo')renderTab(currentTab||'today');
  if(id==='settings'){settingsCurrent='home';renderSettingsHome();renderPreferences()}
  if(id==='generic')renderGenericApp(name);
  if(id==='dopamine')renderDopamine();
+ // WebAssembly core is optional; CSS fallback keeps transitions working on every browser.
+ if(window.AppTransitionCore?.open)window.AppTransitionCore.open();
 }
 function closeApp(){
- document.querySelectorAll('.screen-app').forEach(x=>x.classList.remove('open'));
- $('detail').classList.remove('open');
- $('home').classList.add('visible');
+ const current=document.querySelector('.screen-app.open');
+ if(!current){$('home').classList.add('visible');return}
+ if(window.AppTransitionCore?.close)window.AppTransitionCore.close();
+ current.classList.add('closing');current.classList.remove('open');
+ clearTimeout(appTransitionTimer);
+ appTransitionTimer=setTimeout(()=>{
+  current.classList.remove('closing');
+  $('detail').classList.remove('open');
+  $('home').classList.add('visible');
+ },380);
 }
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',1900)}
 function card(p){let is=installed.includes(p[0]),queued=queue.includes(p[0]);return '<div class="package" onclick="showDetail(\''+p[0]+'\')"><div class="package-art">'+p[1]+'</div><div class="package-info"><b>'+p[0]+'</b><small>'+p[2]+'</small></div><button class="pill-btn '+(is?'installed':'')+'" onclick="event.stopPropagation();'+(is?'openTweak(\''+p[0]+'\')':'queueInstall(\''+p[0]+'\')')+'">'+(is?'OPEN':queued?'QUEUED':'GET')+'</button></div>'}
