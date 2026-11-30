@@ -206,7 +206,7 @@ function renderGenericApp(name){
 }
 const appIconNames={'FaceTime':'phone','Календарь':'calendar','Фото':'paint','Камера':'camera','Погода':'sun','Часы':'clock','Настройки':'gear','Sileo':'apps','Cydia':'apps','Zebra':'apps','Safari':'globe','Музыка':'music','Телефон':'phone'};
 function appButton(a){const key=appIconNames[a[0]];return '<button class="app" onclick="openApp(\''+a[3]+'\',\''+a[0]+'\')"><span class="app-icon" style="background:'+a[2]+'">'+(key?ico(key):a[1])+'</span><span class="app-label">'+a[0]+'</span></button>'}
-function drawHome(){let grid=appList.slice(0,8);$('appGrid').innerHTML=grid.map(appButton).join('');$('dock').innerHTML=appList.slice(8,12).map(appButton).join('');if(active.includes('Five Icon Dock')){$('dock').innerHTML+=appButton(['Телефон','☎️','#35b85b','generic'])}}
+function drawHome(){let grid=appList.slice(0,8);$('appGrid').innerHTML=grid.map(appButton).join('');$('dock').innerHTML=appList.slice(8,12).map(appButton).join('');if(active.includes('Five Icon Dock')||pref('dockCount','4')==='5'||pref('dockApps','4')==='5'){$('dock').innerHTML+=appButton(['Телефон','☎️','#35b85b','generic'])}}
 drawHome();
 function unlock(){ $('lock').classList.add('gone');$('home').classList.add('visible')}
 function openApp(id,name){
@@ -299,7 +299,7 @@ function renderSettingsHome(){
 function drawSettingsGroups(filter=''){
  const el=$('settingsResults');if(!el)return;
  const q=filter.toLowerCase();let out='';
- settingsGroups.forEach(g=>{let rows=g[1].filter(x=>(x[1]+' '+x[0]).toLowerCase().includes(q));if(!rows.length)return;out+='<div class="settings-heading">'+g[0]+'</div><div class="settings-group">'+rows.map(x=>'<button class="settings-item" onclick="openSettingPage(\''+x[0]+'\')"><span class="settings-icon" style="background:'+x[3]+'">'+ico(x[2])+'</span><span class="settings-copy">'+x[1]+'</span><span class="settings-chevron">›</span></button>').join('')+'</div>'});
+ settingsGroups.forEach(g=>{let rows=g[1].filter(x=>(x[1]+' '+x[0]).toLowerCase().includes(q));if(!rows.length)return;out+='<div class="settings-heading">'+g[0]+'</div><div class="settings-group">'+rows.map(x=>{const head='<span class="settings-icon" style="background:'+x[3]+'">'+ico(x[2])+'</span><span class="settings-copy">'+x[1]+'</span>';if(x[4]==='switch')return '<label class="settings-item">'+head+'<input type="checkbox" '+(pref(x[0],x[5])?'checked':'')+' onchange="setPref(\''+x[0]+'\',this.checked)"></label>';return '<button class="settings-item" onclick="openSettingPage(\''+x[0]+'\')">'+head+'<span class="settings-chevron">›</span></button>'}).join('')+'</div>'});
  el.innerHTML=out||'<div class="settings-card">Ничего не найдено</div>';
 }
 function searchSettings(q){drawSettingsGroups(q)}
@@ -345,7 +345,7 @@ function applySettingsEffects(){
  const brightness=pref('brightness',85);const wall=document.querySelector('.wall');if(wall)wall.style.filter='brightness('+brightness/85+')';
  const wp=pref('wallpaper','Сине-фиолетовые');
  const wallpapers={'Сине-фиолетовые':'radial-gradient(ellipse at 20% 20%,#9c75d7 0,transparent 38%),radial-gradient(ellipse at 80% 72%,#137f9b 0,transparent 42%),linear-gradient(145deg,#203b68,#090e20)','Тёмные':'linear-gradient(145deg,#111827,#02040a)','Розовый закат':'radial-gradient(ellipse at 30% 20%,#ffb1c8,transparent 45%),linear-gradient(145deg,#9b4e83,#25224f)','Морская волна':'radial-gradient(ellipse at 70% 30%,#57d6c6,transparent 42%),linear-gradient(145deg,#075985,#06152e)','Графит':'linear-gradient(145deg,#606775,#111318)'};
- if(wall)wall.style.background=wallpapers[wp]||wallpapers['Сине-фиолетовые'];const notifStyle=pref('velvetStyle','Стекло');document.documentElement.style.setProperty('--notif',notifStyle==='Тёмные'?'rgba(20,22,28,.94)':notifStyle==='Светлые'?'rgba(245,245,250,.9)':'rgba(35,38,45,.82)');
+ if(wall){wall.style.background=wallpapers[wp]||wallpapers['Сине-фиолетовые'];wall.style.backdropFilter='blur('+pref('wallBlur',0)+'px')}const notifStyle=pref('velvetStyle','Стекло');document.documentElement.style.setProperty('--notif',notifStyle==='Тёмные'?'rgba(20,22,28,.94)':notifStyle==='Светлые'?'rgba(245,245,250,.9)':'rgba(35,38,45,.82)');
  const app=$('settings');if(app){app.classList.toggle('dark-settings',pref('appearance','Авто')==='Тёмный')}
 }
 
