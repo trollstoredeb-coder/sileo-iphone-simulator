@@ -78,10 +78,68 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 #settings.dark-settings .settings-control{border-color:#38383a}
 #settings.dark-settings .settings-search{background:#2c2c2e;color:#fff}
 #settings.dark-settings .settings-heading,#settings.dark-settings .settings-note{color:#98989f}
-</style></head><body><div class="stage"><main class="device" id="device"><div class="wall"></div>
+
+.app-icon{width:var(--home-icon-size,64px);height:var(--home-icon-size,64px);transition:transform .18s,border-radius .2s}
+.app{touch-action:pan-y;cursor:pointer}
+.home.editing .app{animation:iconWiggle .22s ease-in-out infinite alternate}
+.home.editing .app:nth-child(2n){animation-delay:.11s}
+.app.dragging{z-index:90;transform:scale(1.13);animation:none!important;filter:drop-shadow(0 10px 12px #0008)}
+@keyframes iconWiggle{from{transform:rotate(-1.3deg)}to{transform:rotate(1.3deg)}}
+#homeEditDone{position:absolute;z-index:45;top:48px;right:18px;border:0;border-radius:20px;padding:8px 15px;background:#fff;color:#1676dc;font-weight:650;display:none}
+#homeEditDone.visible{display:block}
+.home-editor{position:absolute;z-index:60;left:12px;right:12px;bottom:22px;max-height:68%;overflow:auto;padding:17px;border-radius:25px;background:rgba(25,28,36,.94);border:1px solid #ffffff30;backdrop-filter:blur(28px);color:#fff;display:none;box-shadow:0 15px 50px #0008}
+.home-editor.open{display:block;animation:sheetUp .22s ease-out}
+.home-editor h3{margin:0 0 12px;font-size:18px}
+.home-editor .editor-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff20;font-size:13px}
+.home-editor select{max-width:56%;background:#343945;color:white;border:0;border-radius:9px;padding:8px}
+.home-editor input[type=range]{width:48%;accent-color:#0a84ff}
+.home-editor input[type=checkbox]{width:22px;height:22px;accent-color:#0a84ff}
+.home-editor .editor-actions{display:flex;gap:8px;margin-top:12px}
+.home-editor button{border:0;border-radius:12px;padding:10px 14px;background:#fff;color:#1676dc;font-weight:650}
+.home-editor button.secondary{background:#ffffff20;color:#fff}
+.boot-overlay{position:absolute;z-index:200;inset:0;background:#050505;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .45s,visibility .45s}
+.boot-overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.boot-mark{font-size:64px;font-weight:250;letter-spacing:-5px;color:#fff;animation:bootPulse 1.1s ease-in-out infinite}
+.boot-caption{font-size:12px;letter-spacing:1.6px;color:#aaa}
+.boot-spinner{width:22px;height:22px;border:2px solid #7775;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes bootPulse{50%{opacity:.55;transform:scale(.97)}}
+.dopamine-mark{font-size:58px;text-align:center;margin:15px auto}
+.dopamine-progress{height:7px;border-radius:8px;background:#e4e4ea;overflow:hidden;margin:18px 0}
+.dopamine-progress span{display:block;width:0;height:100%;background:#1687ee;border-radius:8px;transition:width .45s}
+#dopamineInstall:disabled{background:#34a853;opacity:1}
+.device.appearance-dark .screen-app,.device.appearance-dark .detail{background:#111216;color:#f5f5f7}
+.device.appearance-dark .app-top,.device.appearance-dark .app-content,.device.appearance-dark .settings-group,.device.appearance-dark .settings-card,.device.appearance-dark .settings-item,.device.appearance-dark .settings-control{background:#1c1c1e;color:#f5f5f7;border-color:#38383a}
+.device.appearance-dark .settings-control select{background:#303036;color:#fff}
+.device.appearance-light .screen-app,.device.appearance-light .detail{background:#f2f2f7;color:#17171b}
+body.bold-text{font-weight:650}
+body.high-contrast .settings-note,body.high-contrast .app-label{color:#fff;opacity:1}
+body.less-transparency .widget,body.less-transparency .dock,body.less-transparency .panel{backdrop-filter:none;background:#343945}
+body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+.screen-app,.detail{font-size:calc(1em * var(--ui-text-scale,1))}
+.home .app-label{font-size:calc(11px * var(--ui-text-scale,1))}
+</style></head><body><div class="stage"><main class="device" id="device"><div class="wall"></div><div class="boot-overlay" id="bootOverlay"><div class="boot-mark">iPhone</div><div class="boot-spinner"></div><div class="boot-caption">STARTING UP</div></div>
 <div class="status" id="status" onclick="openControl()"><span id="statusTime">9:41</span><span class="status-right">▮▮▮ <span>◉</span><span>Wi‑Fi</span><span class="battery">100</span></span></div><div class="island"></div>
 <section class="lock" id="lock" onclick="unlock()"><div class="lock-date" id="lockDate">Понедельник, 9 ноября</div><div class="lock-time" id="lockTime">9:41</div><div class="lock-bottom"><div class="round-control" onclick="event.stopPropagation();toggleFlashlight()">◉</div><div class="round-control" onclick="event.stopPropagation();openApp('generic','Камера')">📷</div></div><div class="lock-hint">Проведите вверх, чтобы разблокировать</div></section>
 <section class="home" id="home"><div class="widget-grid"><div class="widget"><div class="muted" id="widgetDate">ПОНЕДЕЛЬНИК</div><div class="large" id="widgetTime">9:41</div><div class="sub">Хорошего дня</div></div><div class="widget"><div class="muted">ПОГОДА · ТОКИО</div><div class="large">☀️ 18°</div><div class="sub">Ясно</div></div></div><div class="app-grid" id="appGrid"></div><div class="page-dots"><i></i><i></i></div><div class="dock" id="dock"></div></section>
+<button id="homeEditDone" onclick="closeHomeCustomizer()">Готово</button>
+<div class="home-editor" id="homeEditor">
+ <h3>Настроить экран «Домой»</h3>
+ <div class="editor-row"><span>Обои</span><select onchange="setPref('wallpaper',this.value)"><option>Сине-фиолетовые</option><option>Тёмные</option><option>Розовый закат</option><option>Морская волна</option><option>Графит</option></select></div>
+ <div class="editor-row"><span>Размер иконок</span><input type="range" min="44" max="76" value="64" oninput="setPref('iconSize',Number(this.value))"></div>
+ <div class="editor-row"><span>Столбцы</span><select onchange="setPref('columns',this.value)"><option>4</option><option>5</option><option>6</option></select></div>
+ <div class="editor-row"><span>Подписи приложений</span><input type="checkbox" checked onchange="setPref('showLabels',this.checked)"></div>
+ <div class="editor-row"><span>Иконок в Dock</span><select onchange="setPref('dockCount',this.value)"><option>4</option><option>5</option></select></div>
+ <div class="editor-actions"><button onclick="closeHomeCustomizer()">Готово</button><button class="secondary" onclick="resetHomeLayout()">Сбросить</button></div>
+</div>
+<section class="screen-app" id="dopamine">
+ <div class="app-top"><button onclick="closeApp()">Готово</button><strong>Dopamine</strong><span></span></div>
+ <div class="app-content">
+  <div class="dopamine-mark">✦</div><h2 style="text-align:center;margin:0">Dopamine</h2><p style="text-align:center;color:#888">Jailbreak manager · Simulator edition</p>
+  <div class="settings-card"><div class="settings-control"><span>Состояние</span><span id="dopamineStatus">Не установлен</span></div><div class="dopamine-progress"><span id="dopamineProgress"></span></div><p id="dopamineMessage" class="settings-note">Виртуальная jailbreak-среда добавляет менеджеры пакетов только в этом симуляторе.</p></div>
+  <button class="primary" id="dopamineInstall" onclick="installVirtualJailbreak()">Установить виртуальный jailbreak</button>
+  <div class="feature-card"><b>Важно</b><p>Это локальная симуляция. Она не изменяет iOS, не устанавливает системные компоненты и не выполняет настоящий jailbreak.</p></div>
+ </div>
+</section>
 <section class="screen-app" id="sileo"><div class="app-top"><button onclick="closeApp()">Готово</button><strong id="sileoTitle">Сегодня</strong><button onclick="toast('Меню Sileo')">•••</button></div><div class="sileo-brand"><h1>Sileo</h1><p>Package Manager</p></div><div class="app-content" id="sileoContent"></div><nav class="tabbar" id="tabbar"></nav></section>
 <section class="screen-app" id="settings"><div class="app-top"><button onclick="closeApp()">Готово</button><strong>Настройки</strong><span></span></div><div class="app-content" id="settingsContent"></div></section>
 <section class="screen-app" id="generic"><div class="app-top"><button onclick="closeApp()">Готово</button><strong id="genericTitle">Приложение</strong><span></span></div><div class="app-content"><div class="feature-card"><b>Приложение</b><p>Открой разделы и используй элементы интерфейса.</p></div></div></section>
@@ -121,7 +179,7 @@ function ico(name){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(iconPa
 function readObject(key,fallback){try{let v=JSON.parse(localStorage.getItem(key));return v&&typeof v==='object'&&!Array.isArray(v)?v:fallback}catch(e){return fallback}}
 let prefs=readObject('sileoPrefs',{});
 function pref(k,d){return prefs[k]===undefined?d:prefs[k]}
-function setPref(k,v){prefs[k]=v;try{localStorage.setItem('sileoPrefs',JSON.stringify(prefs))}catch(e){}applySettingsEffects()}
+function setPref(k,v){prefs[k]=v;savePrefs();applyEffects();}
 const settingsGroups=[
  ['Подключения', [['airplane','Авиарежим','plane','#ff9f0a','switch',false],['wifi','Wi‑Fi','wifi','#1687ee','switch',true],['bluetooth','Bluetooth','bluetooth','#1687ee','switch',true],['cellular','Сотовая связь','phone','#34aadc','page'],['hotspot','Режим модема','wifi','#34aadc','switch',false]]],
  ['Персонализация', [['display','Экран и яркость','display','#1687ee','page'],['wallpaper','Обои','paint','#9b6bd3','page'],['homescreen','Экран «Домой»','home','#34aadc','page'],['sounds','Звуки и тактильные сигналы','volume','#fa3c3c','page'],['focus','Фокусирование','moon','#6d6ade','page']]],
@@ -162,7 +220,12 @@ const settingsPages={
  about:{title:'Об этом симуляторе',items:[['simVersion','Версия','info','iPhone Simulator · build 3.0'],['simPlatform','Платформа','info','Веб-интерфейс iOS-style'],['simData','Хранение настроек','info','Локально в браузере']]}
 };
 
-const appList=[['FaceTime','📹','#35b85b','generic'],['Календарь','📅','#fff','generic'],['Фото','🌈','#fff','generic'],['Камера','📷','#50545c','generic'],['Погода','☀️','#329ce3','generic'],['Часы','⏱️','#30343b','generic'],['Настройки','⚙️','#8d929c','settings'],['Sileo','S','#149d80','sileo'],['Cydia','📦','#3697d4','generic'],['Zebra','🦓','#303943','generic'],['Safari','🧭','#2787d8','generic'],['Музыка','♫','#e34b67','generic']];
+const appList=[['FaceTime','📹','#35b85b','generic'],['Календарь','📅','#fff','generic'],['Фото','🌈','#fff','generic'],['Камера','📷','#50545c','generic'],['Погода','☀️','#329ce3','generic'],['Часы','⏱️','#30343b','generic'],['Настройки','⚙️','#8d929c','settings'],['Dopamine','💉','#171a2c','dopamine']];
+const packageApps=[['Cydia','📦','#3697d4','generic'],['Sileo','S','#149d80','sileo'],['Zebra','🦓','#303943','generic']];
+const dockApps=[['Телефон','☎️','#35b85b','generic'],['Safari','🧭','#2787d8','generic'],['Музыка','♫','#e34b67','generic'],['Камера','📷','#50545c','generic']];
+let jailbroken=localStorage.getItem('sileoJailbroken')==='true';
+let homeOrder=readList('sileoHomeOrder',[]);
+function visibleHomeApps(){const list=[...appList,...(jailbroken?packageApps:[])];if(!homeOrder.length)return list;const order=new Map(homeOrder.map((name,i)=>[name,i]));return list.sort((a,b)=>(order.has(a[0])?order.get(a[0]):999)-(order.has(b[0])?order.get(b[0]):999))}
 const tweakData=[
 ['SnowBoard','🎨','Темы иконок','Меняет форму иконок и оформление рабочего стола'],
 ['Cylinder Reborn','🌀','Анимации страниц','Включает эффект перелистывания домашнего экрана'],
@@ -191,6 +254,8 @@ function renderGenericApp(name){
  $('genericTitle').textContent=name;
  const content=$('generic').querySelector('.app-content');
  const views={
+ 'Cydia':`<div class="feature-card"><b>Cydia</b><p>Менеджер пакетов · локальная симуляция</p></div><div class="setting-row">Статус <b>Доступен</b></div>`,
+ 'Zebra':`<div class="feature-card"><b>Zebra</b><p>Менеджер пакетов · локальная симуляция</p></div><div class="setting-row">Статус <b>Доступен</b></div>`,
  'FaceTime':`<div class="feature-card"><b>FaceTime</b><p>Аудио- и видеовызовы</p></div><div class="setting-row">Новый вызов <button class="pill-btn" onclick="toast('Выбери контакт')">Открыть</button></div>`,
  'Календарь':`<div class="feature-card"><b>Календарь</b><p>${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</p></div><div class="setting-row">Сегодня <b>Нет событий</b></div>`,
  'Фото':`<div class="section-title">Медиатека</div><div class="widget-grid"><div class="widget">🌄<div class="sub">Недавние</div></div><div class="widget">🖼️<div class="sub">Альбомы</div></div></div><p style="color:#888;font-size:12px">Здесь отображаются фотографии, добавленные в симулятор.</p>`,
@@ -204,22 +269,52 @@ function renderGenericApp(name){
  };
  content.innerHTML=views[name]||`<div class="feature-card"><b>${name}</b><p>Раздел приложения доступен в интерфейсе симулятора.</p></div><button class="primary" onclick="toast('Раздел открыт')">Открыть</button>`;
 }
-const appIconNames={'FaceTime':'phone','Календарь':'calendar','Фото':'paint','Камера':'camera','Погода':'sun','Часы':'clock','Настройки':'gear','Sileo':'apps','Cydia':'apps','Zebra':'apps','Safari':'globe','Музыка':'music','Телефон':'phone'};
-function appButton(a){const key=appIconNames[a[0]];return '<button class="app" onclick="openApp(\''+a[3]+'\',\''+a[0]+'\')"><span class="app-icon" style="background:'+a[2]+'">'+(key?ico(key):a[1])+'</span><span class="app-label">'+a[0]+'</span></button>'}
-function drawHome(){let grid=appList.slice(0,8);$('appGrid').innerHTML=grid.map(appButton).join('');$('dock').innerHTML=appList.slice(8,12).map(appButton).join('');if(active.includes('Five Icon Dock')||pref('dockCount','4')==='5'||pref('dockApps','4')==='5'){$('dock').innerHTML+=appButton(['Телефон','☎️','#35b85b','generic'])}}
+const appIconNames={'FaceTime':'phone','Календарь':'calendar','Фото':'paint','Камера':'camera','Погода':'sun','Часы':'clock','Настройки':'gear','Dopamine':'apps','Sileo':'apps','Cydia':'apps','Zebra':'apps','Safari':'globe','Музыка':'music','Телефон':'phone'};
+function appButton(a){const key=appIconNames[a[0]];return '<button class="app" data-app="'+a[0]+'" onclick="openApp(\''+a[3]+'\',\''+a[0]+'\')"><span class="app-icon" style="background:'+a[2]+'">'+(key?ico(key):a[1])+'</span><span class="app-label">'+a[0]+'</span></button>'}
+let homeEditMode=false,homePressTimer=null,pressedHomeApp=null,draggedHomeApp=null,suppressAppClick=false,suppressBlankClick=false;
+function drawHome(){const apps=visibleHomeApps();$('appGrid').innerHTML=apps.map(appButton).join('');$('dock').innerHTML=dockApps.slice(0,Number(pref('dockCount',4))).map(appButton).join('');}
+function setHomeEditMode(on){homeEditMode=!!on;$('home').classList.toggle('editing',homeEditMode);$('homeEditDone').classList.toggle('visible',homeEditMode);if(!on){document.querySelectorAll('.app.dragging').forEach(x=>x.classList.remove('dragging'));draggedHomeApp=null;}}
+function saveHomeOrder(){homeOrder=[...$('appGrid').querySelectorAll('.app')].map(x=>x.dataset.app);try{localStorage.setItem('sileoHomeOrder',JSON.stringify(homeOrder))}catch(e){}}
+function openHomeCustomizer(){unlock();setHomeEditMode(true);$('homeEditor').classList.add('open');}
+function closeHomeCustomizer(){$('homeEditor').classList.remove('open');setHomeEditMode(false);}
+function resetHomeLayout(){homeOrder=[];try{localStorage.removeItem('sileoHomeOrder')}catch(e){}prefs.iconSize=64;prefs.columns='4';prefs.showLabels=true;prefs.dockCount='4';savePrefs();drawHome();applySettingsEffects();toast('Рабочий стол сброшен')}
+function initHomeGestures(){
+ const home=$('home');
+ home.addEventListener('pointerdown',e=>{
+  const app=e.target.closest('.app');pressedHomeApp=app;clearTimeout(homePressTimer);
+  if(app){homePressTimer=setTimeout(()=>{setHomeEditMode(true);draggedHomeApp=app;app.classList.add('dragging')},380)}
+  else if(e.target===home||e.target.id==='appGrid'||e.target.classList.contains('page-dots')){homePressTimer=setTimeout(()=>{suppressBlankClick=true;openHomeCustomizer()},430)}
+ });
+ document.addEventListener('pointermove',e=>{
+  if(!draggedHomeApp||!homeEditMode)return;
+  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.app');
+  if(!target||target===draggedHomeApp||target.parentElement!==$('appGrid'))return;
+  const r=target.getBoundingClientRect();$('appGrid').insertBefore(draggedHomeApp,e.clientY<r.top+r.height/2?target:target.nextSibling);
+ });
+ document.addEventListener('pointerup',()=>{
+  clearTimeout(homePressTimer);
+  if(draggedHomeApp){suppressAppClick=true;draggedHomeApp.classList.remove('dragging');saveHomeOrder();toast('Положение иконок сохранено')}
+  pressedHomeApp=null;draggedHomeApp=null;
+ });
+ home.addEventListener('click',e=>{
+  if(suppressBlankClick){suppressBlankClick=false;e.preventDefault();e.stopPropagation();return}
+  if(e.target===home||e.target.id==='appGrid'||e.target.classList.contains('page-dots'))openHomeCustomizer();
+ });
+ document.addEventListener('click',e=>{
+  if(suppressAppClick&&e.target.closest('.app')){suppressAppClick=false;e.preventDefault();e.stopImmediatePropagation()}
+ },true);
+}
 drawHome();
+initHomeGestures();
 function unlock(){ $('lock').classList.add('gone');$('home').classList.add('visible')}
 function openApp(id,name){
- unlock();
- document.querySelectorAll('.screen-app').forEach(x=>x.classList.remove('open'));
- $('detail').classList.remove('open');
- $('home').classList.remove('visible');
- const target=$(id);
- if(!target)return;
- target.classList.add('open');
+ unlock();document.querySelectorAll('.screen-app').forEach(x=>x.classList.remove('open'));
+ $('detail').classList.remove('open');$('homeEditor').classList.remove('open');$('home').classList.remove('visible');
+ const target=$(id);if(!target)return;target.classList.add('open');
  if(id==='sileo')renderTab(currentTab||'today');
- if(id==='settings'){settingsCurrent='home';renderSettingsHome();renderPreferences();}
+ if(id==='settings'){settingsCurrent='home';renderSettingsHome();renderPreferences()}
  if(id==='generic')renderGenericApp(name);
+ if(id==='dopamine')renderDopamine();
 }
 function closeApp(){
  document.querySelectorAll('.screen-app').forEach(x=>x.classList.remove('open'));
@@ -322,9 +417,11 @@ function renderTweakSettingsPage(){
  c.innerHTML='<button class="settings-back" onclick="renderSettingsHome()">‹ Настройки</button><div class="settings-page-title">Настройки твиков</div>'+(list.length?list.map(p=>'<button class="settings-item" style="border-radius:13px;margin:7px 0;border:1px solid #e7e7ec" onclick="openTweak(\''+p[0]+'\')"><span class="settings-icon" style="background:#e8f3fc;color:#1687ee;font-size:19px">'+p[1]+'</span><span class="settings-copy"><b>'+p[0]+'</b><small>'+p[2]+'</small></span><span class="settings-chevron">›</span></button>').join(''):'<div class="settings-card">Установленных твиков пока нет. Открой Sileo и добавь пакеты.</div>')+'<p class="settings-note">Каждый установленный твик имеет собственные параметры.</p>';
 }
 function settingsAction(key){
- if(key==='softwareUpdate')return toast('Установлена последняя версия макета');
+ if(key==='softwareUpdate')return toast('Установлена последняя версия симулятора');
  if(key==='storageManage')return openSettingPage('apps');
- if(key==='resetSettings'){if(confirm('Сбросить все локальные настройки симулятора?')){prefs={};try{localStorage.removeItem('sileoPrefs')}catch(e){}applySettingsEffects();renderSettingsHome();toast('Настройки сброшены')}}
+ if(key==='appLimits')return toast('Лимиты приложений сохранены в симуляторе');
+ if(key==='resetSettings'){if(confirm('Сбросить все локальные настройки симулятора?')){prefs={};savePrefs();applyEffects();renderSettingsHome();toast('Настройки сброшены')}return}
+ toast('Действие доступно только внутри симулятора');
 }
 function renderPreferences(){
  const el=$('tweakPreferences');if(!el)return;
@@ -333,23 +430,43 @@ function renderPreferences(){
  if($('settings')?.classList.contains('open')&&settingsCurrent==='home'&&!$('settingsResults')?.innerHTML)renderSettingsHome();
 }
 function applySettingsEffects(){
- const root=document.documentElement;
- const shape=pref('iconStyle','Скруглённые');const shapeRadius=shape==='Круглые'?50:shape==='Квадратные'?8:pref('iconRadius',22);root.style.setProperty('--icon-radius',shapeRadius+'%');
+ const root=document.documentElement,device=$('device');
+ const shape=pref('iconStyle','Скруглённые'),radius=shape==='Круглые'?50:shape==='Квадратные'?8:pref('iconRadius',22);
+ root.style.setProperty('--icon-radius',radius+'%');root.style.setProperty('--home-icon-size',Number(pref('snowSize',pref('atriaSize',pref('iconSize',64))))+'px');
+ root.style.setProperty('--ui-text-scale',Number(pref('textSize',100))/100);
  document.body.classList.toggle('no-labels',!pref('snowLabels',pref('showLabels',true))||pref('lynxHideLabels',false));
  document.body.classList.toggle('no-shadow',!pref('snowShadow',pref('iconShadow',true)));
  document.body.classList.toggle('reduce-motion',pref('reduceMotion',false));
- document.body.classList.toggle('large-labels',pref('largerText',false));
- document.body.classList.toggle('tint',active.includes('ColorFlow 5'));const accents={'Синий':'#0a84ff','Фиолетовый':'#9b59d0','Зелёный':'#30a46c','Розовый':'#ec5a91','Оранжевый':'#f08a32'};root.style.setProperty('--accent',accents[pref('colorAccent','Синий')]||'#0a84ff');
- const size=pref('snowSize',pref('atriaSize',pref('iconSize',64)));root.style.setProperty('--home-icon-size',size+'px');
- const cols=Number(pref('atriaColumns',pref('columns',4)));const grid=$('appGrid');if(grid)grid.style.gridTemplateColumns='repeat('+cols+',1fr)';
- const brightness=pref('brightness',85);const wall=document.querySelector('.wall');if(wall)wall.style.filter='brightness('+brightness/85+')';
+ document.body.classList.toggle('large-labels',pref('largerText',false));document.body.classList.toggle('bold-text',pref('boldText',false));
+ document.body.classList.toggle('high-contrast',pref('increaseContrast',false));document.body.classList.toggle('less-transparency',pref('transparency',false));
+ document.body.classList.toggle('focus-on',pref('focusOn',false));document.body.classList.toggle('tint',active.includes('ColorFlow 5'));
+ const accents={'Синий':'#0a84ff','Фиолетовый':'#9b59d0','Зелёный':'#30a46c','Розовый':'#ec5a91','Оранжевый':'#f08a32'};
+ root.style.setProperty('--accent',accents[pref('colorAccent','Синий')]||'#0a84ff');
+ const cols=Math.max(3,Math.min(6,Number(pref('atriaColumns',pref('columns',4))))),grid=$('appGrid');if(grid)grid.style.gridTemplateColumns='repeat('+cols+',1fr)';
+ const brightness=Number(pref('brightness',85)),wall=document.querySelector('.wall');
+ if(wall){wall.style.filter='brightness('+brightness/85+')';wall.style.backdropFilter='blur('+pref('wallBlur',0)+'px)'}
  const wp=pref('wallpaper','Сине-фиолетовые');
  const wallpapers={'Сине-фиолетовые':'radial-gradient(ellipse at 20% 20%,#9c75d7 0,transparent 38%),radial-gradient(ellipse at 80% 72%,#137f9b 0,transparent 42%),linear-gradient(145deg,#203b68,#090e20)','Тёмные':'linear-gradient(145deg,#111827,#02040a)','Розовый закат':'radial-gradient(ellipse at 30% 20%,#ffb1c8,transparent 45%),linear-gradient(145deg,#9b4e83,#25224f)','Морская волна':'radial-gradient(ellipse at 70% 30%,#57d6c6,transparent 42%),linear-gradient(145deg,#075985,#06152e)','Графит':'linear-gradient(145deg,#606775,#111318)'};
- if(wall){wall.style.background=wallpapers[wp]||wallpapers['Сине-фиолетовые'];wall.style.backdropFilter='blur('+pref('wallBlur',0)+'px)'}const notifStyle=pref('velvetStyle','Стекло');document.documentElement.style.setProperty('--notif',notifStyle==='Тёмные'?'rgba(20,22,28,.94)':notifStyle==='Светлые'?'rgba(245,245,250,.9)':'rgba(35,38,45,.82)');
- const app=$('settings');if(app){app.classList.toggle('dark-settings',pref('appearance','Авто')==='Тёмный')}
+ if(wall)wall.style.background=wallpapers[wp]||wallpapers['Сине-фиолетовые'];
+ root.style.setProperty('--notif',pref('notificationStyle','Стандартный')==='Компактный'?'rgba(35,38,45,.76)':pref('notificationStyle','Стандартный')==='Стек'?'rgba(20,22,28,.94)':'rgba(35,38,45,.82)');
+ if(device){device.classList.toggle('appearance-dark',pref('appearance','Авто')==='Тёмный');device.classList.toggle('appearance-light',pref('appearance','Авто')==='Светлый')}
+ const statusBattery=document.querySelector('.battery');if(statusBattery)statusBattery.style.display=pref('batteryPercent',true)?'grid':'none';
+ const statusRight=document.querySelector('.status-right');if(statusRight)statusRight.style.opacity=pref('airplane',false)?'.55':'1';
 }
-
-function openDopamine(){let n='Dopamine';$('detailBody').innerHTML='<div style="font-size:60px">💉</div><h2>Dopamine</h2><p>Jailbreak manager · Simulator edition</p><div class="setting-row"><span>Статус</span><b style="color:#168b58">Локальный режим</b></div><div class="setting-row"><span>Подключение к iOS</span><b>Нет</b></div><div class="feature-card"><b>О Dopamine</b><p>Эта страница показывает информацию о менеджере. Сайт не может запускать jailbreak или менять системные файлы iPhone.</p></div><button class="primary" onclick="toast(\'Информация Dopamine открыта\')">Открыть сведения</button><button class="primary" style="background:#777" onclick="closeDetail()">Закрыть</button>';$('detail').classList.add('open')}
+function applyEffects(){renderPreferences();document.body.classList.toggle('themed',active.includes('SnowBoard'));document.body.classList.toggle('compact-icons',active.includes('Lynx 2'));$('device').classList.toggle('has-cylinder',active.includes('Cylinder Reborn'));$('device').classList.toggle('blurred-wall',active.includes('Velvet 2'));$('device').classList.toggle('gravity-mode',active.includes('Gravity'));drawHome();applySettingsEffects()}
+function renderDopamine(){
+ $('dopamineStatus').innerHTML=jailbroken?'<b style="color:#34c759">Jailbreak установлен в симуляторе</b>':'<b style="color:#ff9f0a">Не установлен</b>';
+ $('dopamineInstall').disabled=jailbroken;$('dopamineInstall').textContent=jailbroken?'Jailbreak установлен':'Установить виртуальный jailbreak';
+ $('dopamineMessage').textContent=jailbroken?'Виртуальная среда активна. На рабочем столе доступны Cydia, Sileo и Zebra.':'Нажми кнопку, чтобы включить виртуальную jailbreak-среду и добавить менеджеры пакетов на рабочий стол.';
+ $('dopamineProgress').style.width=jailbroken?'100%':'0%';
+}
+function installVirtualJailbreak(){
+ if(jailbroken)return toast('Виртуальный jailbreak уже установлен');
+ const button=$('dopamineInstall');button.disabled=true;button.textContent='Подготовка…';
+ const stages=[['Подготовка виртуальной среды',22],['Настройка интерфейса',48],['Добавление менеджеров пакетов',78],['Завершение',100]];
+ let i=0;const tick=()=>{const s=stages[i];$('dopamineMessage').textContent=s[0];$('dopamineProgress').style.width=s[1]+'%';i++;if(i<stages.length)setTimeout(tick,520);else{jailbroken=true;try{localStorage.setItem('sileoJailbroken','true')}catch(e){}drawHome();renderDopamine();toast('Готово! Cydia, Sileo и Zebra добавлены')}};tick();
+}
+function openDopamine(){openApp('dopamine','Dopamine')}
 function addSource(){let v=$('sourceInput').value.trim();if(!v)return toast('Введи название');sources.push(v);save();renderTab('sources');toast('Источник добавлен')}
 function removeSource(i){sources.splice(i,1);save();renderTab('sources')}
 function openControl(){$('control').classList.add('open')}
@@ -375,5 +492,6 @@ device.addEventListener('touchend',e=>{
 },{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')homeAction()});
 function toggleFlashlight(){device.classList.toggle('flashlight-on');toast(device.classList.contains('flashlight-on')?'Фонарик включён':'Фонарик выключен')}
-applyEffects();
+function startBootAnimation(){const el=$('bootOverlay');if(!el)return;if(pref('bootAnimation',true)===false){el.classList.add('hidden');return}setTimeout(()=>el.classList.add('hidden'),1350)}
+applyEffects();renderDopamine();startBootAnimation();
 </script></body></html>
