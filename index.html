@@ -120,7 +120,7 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 
 /* Native-style app transitions; timings and easing are coordinated by the C++ core. */
 .screen-app{transform:scale(.88);opacity:0;filter:blur(8px);transition:transform .38s cubic-bezier(.2,.82,.2,1),opacity .24s ease,filter .32s ease;will-change:transform,opacity,filter}
-.screen-app.open{display:flex;animation:none;transform:scale(1);opacity:1;filter:blur(0)}
+.screen-app.open{display:flex;animation:none;transform:scale(1);opacity:1;filter:blur(0)}\n@starting-style{.screen-app.open{transform:scale(.88);opacity:0;filter:blur(8px)}}
 .screen-app.closing{display:flex;transform:scale(.88);opacity:0;filter:blur(8px);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.screen-app{transition:none!important}}
 </style></head><body><div class="stage"><main class="device" id="device"><div class="wall"></div><div class="boot-overlay" id="bootOverlay"><div class="boot-mark">iPhone</div><div class="boot-spinner"></div><div class="boot-caption">STARTING UP</div></div>
@@ -153,7 +153,19 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 <div class="sheet" id="control" onclick="closeControl()"><div class="panel" onclick="event.stopPropagation()"><div style="display:flex;justify-content:space-between;margin-bottom:14px"><b>Пункт управления</b><button onclick="closeControl()" style="border:0;background:none;color:#fff;font-size:20px">×</button></div><div class="cc-grid"><div class="cc-tile" onclick="toggleCC('airplane',this)"><span>✈️</span>Авиарежим</div><div class="cc-tile" onclick="toggleCC('wifi',this)"><span>📶</span>Wi‑Fi</div><div class="cc-tile" onclick="toggleCC('bluetooth',this)"><span>🔵</span>Bluetooth</div><div class="cc-tile" onclick="toggleCC('focusOn',this)"><span>🌙</span>Фокус</div></div><input class="brightness" type="range" min="35" max="120" value="100" oninput="setPref('brightness',Number(this.value)*.85)"><div style="font-size:11px;color:#ddd">Яркость экрана</div></div></div>
 <div class="notify" id="notify" onclick="this.classList.remove('open')"><div class="notification"><b>Уведомления</b><p>Здесь будут отображаться уведомления симулятора.</p><small>Нажмите, чтобы закрыть</small></div></div><div class="toast" id="toast"></div><div class="home-indicator" onclick="homeAction()"></div>
 </main></div>
+<script src="./app_transition.js"></script>
 <script>
+
+// Load the C++ WebAssembly transition controller when the generated module is deployed.
+if(typeof window.AppTransitionModule==='function'){
+ window.AppTransitionModule().then(mod=>{
+  window.AppTransitionCore={
+   open:()=>mod.ccall('app_open','number',[],[]),
+   close:()=>mod.ccall('app_close','number',[],[]),
+   duration:()=>mod.ccall('app_transition_duration','number',[],[])
+  };
+ }).catch(()=>{ /* CSS transitions remain available if WebAssembly is unsupported. */ });
+}
 
 const iconPaths={
  home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
